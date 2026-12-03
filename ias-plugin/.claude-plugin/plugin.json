@@ -7,7 +7,7 @@
     "name": "Intuit"
   },
   "homepage": "https://free.app.intuit.com/quickbooks-labs/accountants#install",
-  "repository": "https://github.com/intuit/quickbooks-claude-plugin/tree/ias-plugin",
+  "repository": "https://github.com/intuit/quickbooks-claude-plugin/tree/ias-plugin/ias-plugin",
   "license": "Apache-2.0",
   "keywords": [
     "quickbooks",
