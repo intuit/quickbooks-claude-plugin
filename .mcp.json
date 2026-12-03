@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "quickbooks": {
+      "type": "http",
+      "url": "https://ai-inc.quickbooks.intuit.com/v1/mcp",
+      "description": "Intuit QuickBooks connects Claude to QuickBooks Online to manage the ledger end to end: categorize, match, and post transactions, reconcile accounts, send invoices, record payments, and run accurate reports that surface insights on cash flow and profitability."
+    }
+  }
+}
