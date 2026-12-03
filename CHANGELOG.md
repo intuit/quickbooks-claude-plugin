@@ -1,15 +1,18 @@
 # Changelog
 
-## Unreleased
+## 0.2.0
 
-- Add `analyze-payroll-cost`, `chase-overdue-invoices`, `email-to-estimate-invoice`, `lending`,
-  `payroll-employee-onboarding`, `payroll-help`, and `set-base-pay` skills, bringing this plugin
-  in line with the full QuickBooks skill set.
+- Add `.mcp.json` at the plugin root, configuring the `quickbooks` remote MCP server.
 
 ## 0.1.0
 
 Initial release.
 
+- Add `analyze-payroll-cost`, `chase-overdue-invoices`, `email-to-estimate-invoice`, `lending`,
+  `payroll-employee-onboarding`, `payroll-help`, and `set-base-pay` skills, bringing this plugin
+  in line with the full QuickBooks skill set.
+- Update tool invocations in the `business-health-check` and `industry-benchmark` skills.
+- Shorten the `lending` skill description to pass plugin validation.
 - `business-health-check` skill: CFO-style briefing across Profit & Loss, Cash Flow, Balance
   Sheet, A/R Aging, and Sales reports (read-only).
 - `industry-benchmark` skill: compare the business or a provided metric against regional and
