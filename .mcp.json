@@ -1,0 +1,15 @@
+{
+  "mcpServers": {
+    "intuit-accountant-suite": {
+      "type": "http",
+      "url": "https://mcp.quickbooks.intuit.com/mcp/accountant",
+      "oauth": {
+        "clientId": "ABJhKfmZVB19LYFIUNrS5ew4SDGDmmB1aSLxLieHpGif4MY0FE"
+      },
+      "description": "Intuit Accountant Suite connects Claude to an accounting firm and its client books in QuickBooks Online, with ledger tools plus firm tools.",
+      "headers": {
+        "X-QuickBooks-Labs-Version": "4.61.4"
+      }
+    }
+  }
+}

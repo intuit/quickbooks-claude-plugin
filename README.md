@@ -1,46 +1,48 @@
-# QuickBooks Plugin for Claude
+# Intuit Accountant Suite
 
-Skills that turn your QuickBooks Online data into plain-language business insights.
+Bookkeeping workflows for accounting firms on Intuit Accountant Suite, in Claude: the firm and its
+client books in QuickBooks Online, through the hosted Intuit Accountant Suite connector.
 
-> **Requires the QuickBooks connector.** Connect it at
-> https://claude.ai/customize/connectors (sign in with your Intuit account). See
-> [SETUP.md](./SETUP.md) for step-by-step instructions, including Claude Code.
+## What you get
+
+**For an accountant**
+
+An accountant starts with `/intuit-accountant-suite:categorize-transactions` to categorize an approved set of bank-feed transactions. The other jobs run on their own:
+
+- `/intuit-accountant-suite:reconcile` to match an account to its statement.
+- `/intuit-accountant-suite:review-bank-feed` to open the bank feed.
+- `/intuit-accountant-suite:switch-company` to choose the firm or a client company.
+- `/intuit-accountant-suite:connect-bank` to see connected banks and cards.
+- `/intuit-accountant-suite:onboard` to connect QuickBooks and see which bank and card accounts already feed it.
+- `/intuit-accountant-suite:create-reports` for QuickBooks report Artifacts and charts, either live pages that rerun the report each time they open or snapshots that can refresh on a schedule.
+
+## Quick start
+
+1. Upload the Intuit Accountant Suite `.plugin` file in **Cowork → Customize → Plugins** and enable **Intuit Accountant Suite**.
+2. Start a new chat or Cowork task and run `/intuit-accountant-suite:categorize-transactions`. The skills load in a normal chat as well as in Cowork.
+3. Follow the Intuit Accountant Suite connector's guidance to get started.
+
+See [SETUP.md](SETUP.md) for the full setup walkthrough.
 
 ## Skills
 
-| Skill | What it does |
+**For an accountant**
+
+| Skill | Purpose |
 | --- | --- |
-| `business-health-check` | A CFO-style briefing across Profit & Loss, Cash Flow, Balance Sheet, A/R Aging, and Sales reports: what's going well, what needs attention, and what changed. Read-only. |
-| `industry-benchmark` | Compare your business — or any metric you provide — against regional and national industry peers by industry and location. Read-only. |
-| `analyze-payroll-cost` | Explain why payroll spend changed, who was paid the most, and what's driving cost, with practical cost-control ideas. Read-only. |
-| `chase-overdue-invoices` | Send tone-matched payment reminders for overdue invoices, with confirmation before sending. |
-| `email-to-estimate-invoice` | Turn a customer email thread into a ready-to-send QuickBooks estimate or invoice. |
-| `lending` | Explain QuickBooks Capital financing options (Term Loan, Line of Credit, Business Credit Card, Loan Marketplace) and help compare or shop them. |
-| `payroll-employee-onboarding` | Onboard a new hire into QuickBooks Payroll from provided details or source files, with confirmation before write actions. |
-| `payroll-help` | Answer read-only lookup and setup questions about your QuickBooks Payroll: employees, payroll runs, payslips, pay types, deductions, and time off. |
-| `set-base-pay` | View or change an employee's base pay, pay frequency, or hours in QuickBooks Payroll, with confirmation before writing. |
-| `setup` | Guides you through connecting QuickBooks and troubleshooting the connection. |
+| `onboard` | First-time setup: connect bank and card accounts, then suggest one next step from the state of the books (categorize, reconcile, or a live or snapshot health report), with an optional recurring bank-feed check |
+| `configure` | Set up Intuit Accountant Suite (slash command only) |
+| `categorize-transactions` | Automatically categorize an approved set of bank-feed transactions, posting proposals only after a yes |
+| `review-bank-feed` | Open the bank feed MCP App (slash command only) |
+| `switch-company` | Open the QuickBooks company picker to choose the firm or a client company (slash command only) |
+| `connect-bank` | Open connected bank and card feeds, with Connect a bank (slash command only) |
+| `reconcile` | Match a bank or credit-card account to its statement, from the statement figures through a finished session |
+| `create-reports` | Build live or snapshot QuickBooks report Artifacts and graphs, with optional scheduled refreshes |
+| `qb-labs-feedback` | Send feedback about the Intuit Accountant Suite connector to the team that builds it: a problem, a wrong result, a missing capability, or praise |
 
-Try prompts like:
+## Design principles
 
-- "How is my business doing this quarter?"
-- "What should I be worried about in my financials?"
-- "How does my profit compare to other restaurants in Texas?"
-- "Send a reminder for invoice 1042"
-- "Why did payroll cost go up this month?"
-
-## Connecting QuickBooks
-
-The skills use the QuickBooks connector from your Claude account. Connect it at
-https://claude.ai/customize/connectors by signing in with your Intuit account and authorizing
-access to your QuickBooks company. In Claude Code, sign in with your claude.ai account (`/login`)
-so the connector is available in your sessions.
-
-## Notes
-
-- Some skills only read your QuickBooks data; others can send reminders, create draft estimates
-  or invoices, or make payroll changes — those skills always confirm with you before writing
-  anything.
-- Output is an operational read of your QuickBooks data — not tax, legal, investment, or lending
-  advice.
-
+- **Write only after approval.** Categorization and reconciliation each show
+  what will change and wait for explicit confirmation before changing QuickBooks.
+- **Stay grounded in QuickBooks.** Reports and summaries use only values returned by the connector.
+- **Connect QuickBooks.** The plugin declares only the Intuit Accountant Suite connector.

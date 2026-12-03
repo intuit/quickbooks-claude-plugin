@@ -1,64 +1,99 @@
-# Setting up QuickBooks
+# Intuit Accountant Suite Setup Guide
 
-Requires the QuickBooks connector. Connect it at https://claude.ai/customize/connectors before
-using this plugin.
+Intuit Accountant Suite is a skills plugin. It bundles no local server and no credentials: every tool comes
+from a hosted MCP connector declared in the plugin's `.mcp.json`.
 
-The user has installed the QuickBooks plugin. Its skills use the QuickBooks connector on the
-user's Claude account. First check whether QuickBooks tools are already available in this session.
-If they are, tell the user setup is complete and go to Step 3. Otherwise guide the user through
-the steps below.
+## Install the plugin
 
-## Step 1: Connect QuickBooks in Claude
+1. Use the `.plugin` file the Intuit Accountant Suite team sent you, or build it
+   (`node claudebooks/scripts/build-extension.mjs --variant accountant` writes
+   `claudebooks/dist/intuit-accountant-suite-<version>.plugin`).
+2. In Claude Desktop, open **Cowork → Customize → Plugins**, upload the file, and enable
+   **Intuit Accountant Suite**.
+3. Start a **new** chat or Cowork task. The skills load in a normal chat as well as in Cowork. A
+   conversation that is already open keeps the skill list it started with. If a new chat still
+   does not list the skills or the Intuit Accountant Suite connector, quit Claude Desktop completely and
+   open it again.
+**For an accountant**
 
-1. Go to https://claude.ai/customize/connectors (in Claude: select Customize in the sidebar, then
-   Connectors).
-2. Find QuickBooks and click Connect.
-3. Log in with the Intuit account for your QuickBooks company, grant Claude the requested
-   permissions, and return to Claude.
+4. Type `/` and confirm these commands are listed:
 
-On Team and Enterprise plans, only admins can add connectors for the organization. If the user
-cannot connect QuickBooks themselves, tell them to ask their Claude administrator to add it (on
-Team plans the directory shows a Request button that sends the connector to the organization's
-admins for review). After it is added, each person connects it from Customize, then Connectors.
+   - `/intuit-accountant-suite:onboard`
+   - `/intuit-accountant-suite:configure`
+      - `/intuit-accountant-suite:categorize-transactions`
+   - `/intuit-accountant-suite:review-bank-feed`
+   - `/intuit-accountant-suite:switch-company`
+   - `/intuit-accountant-suite:connect-bank`
+   - `/intuit-accountant-suite:reconcile`
+   - `/intuit-accountant-suite:create-reports`
+   - `/intuit-accountant-suite:qb-labs-feedback`
 
-## Step 2: Claude Code only
+If they are missing, remove the installed Intuit Accountant Suite plugin, upload the latest file,
+restart Claude Desktop, and open another new chat.
+Claude Desktop caches plugins by version, so uploading a file with the same version over an
+installed one keeps the old skills.
 
-Skip this step on claude.ai and in Cowork.
+The guided workflows come only with the plugin. Connecting the Intuit Accountant Suite connector on its own
+gives Claude the QuickBooks tools but none of these skills.
 
-1. Run /login and select the claude.ai account. (In the desktop app's Code tab, the app delivers
-   the user's connected claude.ai connectors to Claude Code directly.)
-2. Run /mcp. QuickBooks appears in the claude.ai section of the list; connectors never signed in
-   to are collapsed behind a "Show unused connectors" row. If it needs authorization, complete
-   Step 1: authentication is completed in claude.ai.
+**Each seat connects on its own.** A connector belongs to the Claude account that added it. On a
+Team or Enterprise plan, everyone who uses Intuit Accountant Suite installs the plugin and adds the
+connector on their own seat.
 
-Connectors from claude.ai are fetched only when the active authentication method is a claude.ai
-subscription login. They are not loaded when: ANTHROPIC_API_KEY, ANTHROPIC_AUTH_TOKEN or
-apiKeyHelper is active; a third-party provider such as Amazon Bedrock or Google Cloud's Agent
-Platform is active; ANTHROPIC_PROFILE, the federation variables or an active Anthropic profile
-supplies the credential; or CLAUDE_CODE_OAUTH_TOKEN holds a token from claude setup-token. If
-/mcp does not list QuickBooks, ask the user to run /status, then /login to select their claude.ai
-account.
+**Add the plugin's connector.** The plugin page lists its own Intuit Accountant Suite connector; click
+**Add** on that row and follow the connector's guidance. It is the accountant connector,
+not the QuickBooks Labs one.
 
-This plugin relies on the QuickBooks connector and does not add a QuickBooks server of its own.
-Do not add one with claude mcp add: a server added in Claude Code takes precedence over a
-claude.ai connector that points at the same URL, and /mcp then lists the connector as hidden.
-(Adding one manually will also fail to authenticate: Intuit's authorization server does not
-permit the localhost redirect Claude Code's in-terminal OAuth uses.) If the user has such an
-entry, tell them to remove it with claude mcp remove followed by the name they gave the server.
+The skills are tested on Sonnet. On Haiku, Claude may skip the steps that load another skill or a
+skill's reference files, so choose Sonnet for onboarding.
 
-## Step 3: Verify
+## Connect your services
 
-Ask the user to start a new Cowork session or restart Claude Code so the connector list loads
-again, then test with one read-only request: for example "How is my business doing this month?"
-(runs the business-health-check skill against the connected company).
+Follow the Intuit Accountant Suite connector's guidance to get started.
 
-## If something does not work
+**For an accountant**
 
-- QuickBooks shows as disconnected or asks to authorize again: go to Customize, then Connectors,
-  and click Reconnect.
-- /mcp shows QuickBooks as "connected · session token rejected": run /login to sign in again,
-  then reconnect the connector from /mcp. Authorizing the connector again does not clear this.
-- The organization does not list QuickBooks under Connectors: ask the Claude administrator to
-  add it.
-- Wrong company data: disconnect and reconnect the connector, choosing the correct QuickBooks
-  company during Intuit sign-in.
+Run `/intuit-accountant-suite:categorize-transactions`. After QuickBooks is connected, categorization shows what will post and waits for a yes.
+
+| Connector | `.mcp.json` server | Required | Used for |
+| --- | --- | --- | --- |
+| QuickBooks | `intuit-accountant-suite` | Yes | Company, accounts, transactions, bank feeds, imports, and reports |
+
+## Considerations
+
+**Where bank transactions wait in QuickBooks**
+
+Bank and card transactions that are waiting to be categorized are on the **For review** tab of
+**Transactions → Bank transactions** in QuickBooks Online; older QuickBooks menus call that page
+**Banking**. A transaction leaves **For review** once it posts. The ones Claude leaves for you stay
+there.
+
+**Declared connectors**
+
+The plugin declares only the Intuit Accountant Suite connector. Connect any other service separately in
+Claude if you want it available; Intuit Accountant Suite skills do not depend on it.
+
+**Live report Artifacts**
+
+`/intuit-accountant-suite:create-reports` can build a live Artifact that reruns its report each time someone
+opens it. The published page can call only connectors on the viewer's claude.ai account, not the
+plugin's `.mcp.json` servers, so live reports need:
+
+- the hosted Intuit Accountant Suite connector added under **Settings → Connectors** on claude.ai, for the
+  creator and for each viewer; and
+- on Team and Enterprise, an org Owner turning on **Enable artifact connectors** under
+  **Settings → Capabilities**; and
+- **AI-powered artifacts** turned on under **Settings → Capabilities → Visuals**.
+
+Without all three, the skill builds a snapshot and says what would make it live. Live Artifacts can be
+shared inside a Team or Enterprise organization; viewers outside the organization see no data.
+
+**Reports without Artifacts**
+
+To keep a report off hosted pages, ask for it as a table in chat or as a local file. The skill then
+publishes nothing. When Artifacts are turned off, reports appear in chat.
+
+**Company choice**
+
+The QuickBooks company you pick is saved for your account, so every conversation uses it until you
+pick another.

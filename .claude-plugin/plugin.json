@@ -1,25 +1,24 @@
 {
   "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
-  "name": "intuit-quickbooks",
-  "displayName": "Intuit QuickBooks",
-  "version": "0.1.0",
-  "description": "QuickBooks business insights and actions for Claude: financial health briefings, industry benchmarking, invoicing, payroll, and lending.",
+  "name": "intuit-accountant-suite",
+  "displayName": "Intuit Accountant Suite",
+  "description": "Accounting workflows in Claude for Intuit Accountant Suite firms: client books, bank feeds, reconciliation, and reports.",
   "author": {
-    "name": "Intuit QuickBooks"
+    "name": "Intuit"
   },
-  "homepage": "https://quickbooks.intuit.com",
+  "homepage": "https://free.app.intuit.com/quickbooks-labs/accountants#install",
+  "repository": "https://github.com/intuit/quickbooks-claude-plugin/tree/ias-plugin",
   "license": "Apache-2.0",
   "keywords": [
     "quickbooks",
     "accounting",
-    "business",
-    "finance",
-    "reports",
-    "payroll",
-    "invoicing",
-    "lending",
-    "profit and loss",
-    "balance sheet",
-    "cash flow"
-  ]
+    "accountant",
+    "intuit-accountant-suite",
+    "mcp"
+  ],
+  "version": "1.0.0",
+  "privacyPolicyUrl": "https://intuit.com/privacy/statement",
+  "supportUrl": "https://quickbooks.intuit.com/learn-support/en-us",
+  "documentationUrl": "https://free.app.intuit.com/quickbooks-labs/accountants#install",
+  "termsOfServiceUrl": "https://intuit.com/legal/terms/en-us/quickbooks/online"
 }
