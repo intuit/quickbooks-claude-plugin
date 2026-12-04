@@ -10,7 +10,7 @@ Turn a customer email thread into a clean, accurate QuickBooks estimate or invoi
 
 ## Default assumptions
 - Treat "my customer", "this client", and "them" as the counterparty named or implied in the email thread.
-- Before reading anything, **see if the user has an email connector available to read emails (like Gmail or Outlook)**. Use whichever connector is installed - native Gmail, Outlook, Microsoft 365, IMAP, or a third-party connector such as Pipedream-hosted Gmail. Never hardcode a single provider, never require Gmail specifically, and phrase actions to the user as "read the email thread" or "use your email connector".
+- Before reading anything, **see if the user has an email connector available to read emails (like Gmail or Outlook)**. Use whichever email connector the user already has connected - for example Gmail, Outlook, or Microsoft 365. Never hardcode a single provider, never require Gmail specifically, and phrase actions to the user as "read the email thread" or "use your email connector".
 - If the user names a customer or thread subject, use that to locate the right conversation.
 - Default to **invoice** when the user says "bill", "charge", or "invoice"; default to **estimate** when they say "quote", "proposal", or "estimate".
 - If estimate vs invoice is ambiguous, ask once before creating the document.
@@ -20,11 +20,11 @@ Turn a customer email thread into a clean, accurate QuickBooks estimate or invoi
 ## Required tool sequence
 
 ### Phase 1 - Read and extract (email connector)
-1. **See if the user has an email connector available** to read emails (like Gmail or Outlook). Look across the available tools for any email-reading capability - native Gmail, Outlook, Microsoft 365 / Office 365, IMAP, a Pipedream-hosted Gmail / Outlook MCP, or any other connector that can list or read email threads. Use whichever one is available; do not assume a specific provider.
+1. **See if the user has an email connector available** to read emails (like Gmail or Outlook). Look across the available tools for any email-reading capability - Gmail, Outlook, Microsoft 365 / Office 365, or any other already-connected email connector that can list or read email threads. Use whichever one is available; do not assume a specific provider.
 2. **If you cannot find a suitable email connector**, do this in order before giving up:
    a. Tell the user no email connector is currently connected and that you need one to read the thread automatically.
    b. Ask the user what email product they use (Gmail, Outlook / Microsoft 365, Apple Mail / iCloud, Yahoo, or other) and **whether they'd like to set up that email connector now**.
-   c. If the user wants to set one up, help them establish it: search the available connectors and marketplace for a matching one, surface concrete candidates by name, and walk through the install / authorization steps (for example installing the native Gmail or Outlook connector, or - if the native one is unavailable - adding a Pipedream-hosted Gmail MCP as a custom connector). After they confirm setup is complete, restart the flow from step 1.
+   c. If the user wants to set one up, tell them to connect the Gmail or Microsoft 365 (Outlook) connector from the Claude connector directory themselves. Do not add or configure any MCP server yourself. After they confirm it is connected, restart the flow from step 1.
    d. As a fallback, offer to let them paste or attach the email thread instead. Do not invent thread content.
 3. Once a connector is available, read the relevant email thread through it.
 4. Extract and normalize:

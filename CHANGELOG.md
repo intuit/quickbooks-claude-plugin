@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.2
+
+- `email-to-estimate-invoice` skill: use only an email connector the user already has connected,
+  and no longer add or configure MCP servers.
+
 ## 0.2.1
 
 - Describe the bundled QuickBooks connector in the README, `SETUP.md`, and `setup` skill, including
