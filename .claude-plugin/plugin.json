@@ -8,6 +8,7 @@
     "name": "Intuit QuickBooks"
   },
   "homepage": "https://quickbooks.intuit.com",
+  "privacyPolicyUrl": "https://intuit.com/privacy/statement",
   "license": "Apache-2.0",
   "keywords": [
     "quickbooks",
