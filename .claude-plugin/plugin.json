@@ -2,7 +2,7 @@
   "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
   "name": "intuit-quickbooks",
   "displayName": "Intuit QuickBooks",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "QuickBooks business insights and actions for Claude: financial health briefings, industry benchmarking, invoicing, payroll, and lending.",
   "author": {
     "name": "Intuit QuickBooks"

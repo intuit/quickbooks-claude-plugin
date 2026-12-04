@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.1
+
+- Describe the bundled QuickBooks connector in the README, `SETUP.md`, and `setup` skill, including
+  what its tools can read, send, create, change, and delete.
+- Add `privacyPolicyUrl` to the plugin manifest.
+
 ## 0.2.0
 
 - Add `.mcp.json` at the plugin root, configuring the `quickbooks` remote MCP server.
