@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.3
+
+- Rename the plugin's display name to "[Retiring] Intuit QuickBooks".
+
 ## 0.2.2
 
 - `email-to-estimate-invoice` skill: use only an email connector the user already has connected,
