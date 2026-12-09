@@ -18,7 +18,7 @@ Otherwise, when the user has not chosen live or snapshot, ask that one question 
 before loading `create-reports` or calling a report tool. Ask even when a live Artifact may be
 unavailable. Live first:
 
-- Live — the page reruns the Profit & Loss and Balance Sheet through Intuit Accountant Suite each time it opens
+- Live — the page reruns the Profit & Loss and Balance Sheet through the Intuit Accountant Suite connector each time it opens
 - Snapshot — keeps this conversation's figures
 
 A reply of live, always up to date, or dashboard chooses live. A reply of snapshot, freeze, or
