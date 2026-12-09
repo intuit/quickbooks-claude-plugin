@@ -1,6 +1,6 @@
 ---
 name: onboard
-description: "Connect bank and card accounts to QuickBooks with Intuit Accountant Suite, then offer one next job: categorize waiting transactions, reconcile an account to its statement, or run a business health report. Use when the user invokes /onboard or asks to set up, get started, sign up for QuickBooks, or onboard Intuit Accountant Suite or their books. This is the guided setup entry point. Outside setup, categorize-transactions, reconcile, or create-reports handles that one job. When the user is finished, it offers a daily or weekly check that reports connection problems and waiting transactions and changes nothing."
+description: "Connect bank and card accounts to QuickBooks with the Intuit Accountant Suite connector, then offer one next job: categorize waiting transactions, reconcile an account to its statement, or run a business health report. Use when the user invokes /onboard or asks to set up, get started, sign up for QuickBooks, or onboard Intuit Accountant Suite or their books. This is the guided setup entry point. Outside setup, categorize-transactions, reconcile, or create-reports handles that one job. When the user is finished, it offers a daily or weekly check that reports connection problems and waiting transactions and changes nothing."
 compatibility: Requires the Intuit Accountant Suite MCP tools.
 ---
 
@@ -126,12 +126,15 @@ message already says which, such as "set up books for my new business". Ask once
 2. **Picker, when Intuit Accountant Suite is not connected**, when `quickbooks_labs_get_started` is missing or its card does not show,
    or, when signed in, `company_get_connection_status` is missing or returns an authorization error: ask with the host's multiple-choice question tool
    (`AskUserQuestion` in Claude Code), which is not a QuickBooks tool, then end the turn. Use these
-   labels and descriptions exactly:
+   labels and descriptions exactly. When a company tool returned `sign_in_required` and
+   `qbo_onboarding` is not among your tools, omit "As a new small business"; in every other case,
+   including when the connector is missing or the user is signed in, use all three:
    - "As a new small business": "This will walk you through setting up a free company"
    - "As an existing business": "On QuickBooks already. Sign in and pick up your books where they are."
    - "As an accountant": "Managing client books. Pick which clients to manage here."
 
-   Without such a tool, write the question and those three choices as a numbered list in the chat.
+   Without such a tool, write the question and the same two or three choices as a numbered list in
+   the chat.
 
 If a persona wait fails, is denied, or Claude is stopped, do not keep polling or choose for the
 user. A saved card offers **Continue in chat**. That explicit action claims the saved choice
@@ -166,11 +169,15 @@ Without `request_id`, end the turn; the tile reply arrives as the user's next me
 picker only when that tool is missing or its card does not show. Never choose a persona for the user.
 Do not call `company_get_connection_status` signed out.
 
-- **New small business** (no QuickBooks Online yet): call `qbo_onboarding` to open the sign-up
-  form. Pass `signup_intent: "payments"` only when they said they want to get paid or send
-  invoices, otherwise `"default"`. Set `prefill` only from details the user already stated in
-  this conversation; never ask for them to fill it, never guess. The form is the reply: write
-  one sentence that it creates their free QuickBooks Online company, then end the turn.
+- **New small business** (no QuickBooks Online yet): when `qbo_onboarding` is among your tools, call
+  it to open the sign-up form. Pass `signup_intent: "payments"` only when they said they want to
+  get paid or send invoices, otherwise `"default"`. Set `prefill` only from details the user
+  already stated in this conversation; never ask for them to fill it, never guess. The form is the
+  reply: write one sentence that it creates their free QuickBooks Online company, then end the
+  turn. When `qbo_onboarding` is not among your tools, including for an explicit or saved
+  new-business answer, do not offer or call it. Say this connector signs in to existing QuickBooks
+  firms and books, and that new-company setup is available through the separate small-business
+  connector, then stop.
 - When the form posts its message that the account is ready ("continue with any actions we were
   attempting"), call `quickbooks_labs_connect` in that turn. Signing up does not sign this
   conversation in, so the user signs in once with the account they just created; when they
