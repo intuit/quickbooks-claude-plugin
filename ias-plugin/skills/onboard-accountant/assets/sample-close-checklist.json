@@ -1,0 +1,219 @@
+{
+  "sample": true,
+  "title": "Sample close checklist",
+  "file_name": "Sample month-end close policy and checklist",
+  "client_lines_left_out": 0,
+  "truncated": false,
+  "steps": [
+    {
+      "step_type": "categorize",
+      "title": "Categorize and match bank and card activity every Monday",
+      "came_from": "file",
+      "schedule": {
+        "frequency": "weekly",
+        "weekday": "mon"
+      },
+      "settings": {
+        "accounts": "all_bank_and_card"
+      }
+    },
+    {
+      "step_type": "client_questions",
+      "title": "Email the client about transactions we can't explain",
+      "came_from": "file",
+      "settings": {
+        "method": "email_draft",
+        "email_template": "Hi {first_name}, while closing {month} we found a few transactions we need your help with:\n{transactions}\nCould you tell us what each one was for? Thanks, {firm_name}",
+        "confirm_recipient_each_send": true
+      }
+    },
+    {
+      "step_type": "receipts",
+      "title": "Attach receipts from the client's shared folder",
+      "came_from": "file",
+      "settings": {
+        "sources": [
+          "google_drive"
+        ],
+        "when_missing": "ask_client"
+      }
+    },
+    {
+      "step_type": "post_by_month_end",
+      "title": "Post everything through the last day of the month",
+      "came_from": "file",
+      "schedule": {
+        "frequency": "month_end"
+      }
+    },
+    {
+      "step_type": "reconcile",
+      "title": "Reconcile every bank and credit card account by the 5th",
+      "came_from": "file",
+      "schedule": {
+        "frequency": "monthly",
+        "day_of_month": 5
+      },
+      "settings": {
+        "statement_sources": [
+          "google_drive"
+        ],
+        "on_variance": "investigate_and_report"
+      }
+    },
+    {
+      "step_type": "reports",
+      "title": "Run the P&L and balance sheet after the reconciliation",
+      "came_from": "file",
+      "schedule": {
+        "frequency": "after_reconcile"
+      },
+      "settings": {
+        "reports": [
+          "ProfitAndLoss",
+          "BalanceSheet"
+        ]
+      }
+    },
+    {
+      "step_type": "manual",
+      "title": "Review payroll liabilities against the payroll register",
+      "came_from": "file"
+    },
+    {
+      "step_type": "rule",
+      "title": "Never post to Uncategorized or Ask My Accountant",
+      "came_from": "file"
+    }
+  ],
+  "lines": [
+    {
+      "kind": "heading",
+      "text": "Month-end close policy"
+    },
+    {
+      "kind": "left_out",
+      "text": "This policy applies to every client unless their engagement letter says otherwise. The goal is books closed and reviewed by the 10th of each month.",
+      "why": "Context, not a step"
+    },
+    {
+      "kind": "heading",
+      "text": "1. Every week"
+    },
+    {
+      "kind": "step",
+      "text": "Every Monday, categorize and match the week's bank and credit card activity to open invoices and bills.",
+      "step": 0
+    },
+    {
+      "kind": "step",
+      "text": "Email the client about any transaction we can't explain, using the standard question email. The client's address is confirmed before every send.",
+      "step": 1
+    },
+    {
+      "kind": "step",
+      "text": "Attach receipts from the client's shared Google Drive folder. If a receipt is missing, ask the client for it.",
+      "step": 2
+    },
+    {
+      "kind": "heading",
+      "text": "2. At month end"
+    },
+    {
+      "kind": "step",
+      "text": "Post every transaction through the last day of the month before closing.",
+      "step": 3
+    },
+    {
+      "kind": "step",
+      "text": "Reconcile every bank and credit card account to its statement by the 5th. If an account doesn't balance, find the difference and report it to the manager before posting anything.",
+      "step": 4
+    },
+    {
+      "kind": "suggestion",
+      "text": "Record accruals and prepaid expenses that cross months.",
+      "why": "A manual step",
+      "step": {
+        "step_type": "manual",
+        "title": "Record accruals and prepaid expenses",
+        "came_from": "file"
+      }
+    },
+    {
+      "kind": "suggestion",
+      "text": "Roll forward fixed assets and post depreciation.",
+      "why": "A manual step",
+      "step": {
+        "step_type": "manual",
+        "title": "Roll forward fixed assets and post depreciation",
+        "came_from": "file"
+      }
+    },
+    {
+      "kind": "heading",
+      "text": "3. Reporting and review"
+    },
+    {
+      "kind": "step",
+      "text": "After the reconciliation, run the Profit and Loss and the Balance Sheet for the month.",
+      "step": 5
+    },
+    {
+      "kind": "suggestion",
+      "text": "Compare each account to the prior month and explain any change over 10% and over $1,000 in the close notes.",
+      "why": "Would become a flux analysis step",
+      "step": {
+        "step_type": "flux_analysis",
+        "title": "Variance and flux analysis",
+        "came_from": "file",
+        "schedule": {
+          "frequency": "after_close"
+        },
+        "settings": {
+          "compare_to": "prior_month",
+          "threshold_pct": 10,
+          "threshold_amount": "1000.00",
+          "on_flagged": "explain_in_notes"
+        }
+      }
+    },
+    {
+      "kind": "step",
+      "text": "Review payroll liabilities against the payroll register.",
+      "step": 6
+    },
+    {
+      "kind": "suggestion",
+      "text": "Run the A/R and A/P aging and follow up on anything over 60 days.",
+      "why": "A manual step",
+      "step": {
+        "step_type": "manual",
+        "title": "Review A/R and A/P aging over 60 days",
+        "came_from": "file"
+      }
+    },
+    {
+      "kind": "heading",
+      "text": "4. Rules we always follow"
+    },
+    {
+      "kind": "step",
+      "text": "Never post to Uncategorized or Ask My Accountant.",
+      "step": 7
+    },
+    {
+      "kind": "heading",
+      "text": "5. Not part of the monthly close"
+    },
+    {
+      "kind": "left_out",
+      "text": "Prepare quarterly sales tax filings for clients registered in more than one state.",
+      "why": "Not monthly, so it stays out of the close"
+    },
+    {
+      "kind": "left_out",
+      "text": "Prepare and file 1099s in January.",
+      "why": "Not monthly, so it stays out of the close"
+    }
+  ]
+}

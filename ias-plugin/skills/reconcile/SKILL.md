@@ -1,6 +1,6 @@
 ---
 name: reconcile
-description: Reconcile a QuickBooks bank or credit-card account to its statement with Intuit Accountant Suite. Picks the account, takes the statement ending date and balance, begins only after a yes to those figures, opens the worksheet when available or ticks lines in chat when it is not, and finishes or reports the result. Use when the user invokes /reconcile or asks to reconcile a bank or card account against a statement, or when /onboard loads it by name.
+description: Reconcile a QuickBooks bank or credit-card account to its statement with the Intuit Accountant Suite connector. Picks the account, takes the statement ending date and balance, begins only after a yes to those figures, opens the worksheet when available or ticks lines in chat when it is not, and finishes or reports the result. Use when the user invokes /reconcile or asks to reconcile a bank or card account against a statement, or when /onboard loads it by name.
 compatibility: Requires the Intuit Accountant Suite MCP reconciliation tools. The worksheet card is optional and used when reconciliation_review is available and the host shows cards.
 ---
 
@@ -48,8 +48,9 @@ write for the session: begin, clear, record a missing statement item, finish, ca
   `reconciliation_cancel`, `reconciliation_undo`, and `reconciliation_review` when that tool is
   available; `bank_feed_list_connections` and `bank_feed_sync` (only after the user's yes to the
   offer in section 4); `contacts_search`, `transactions_search_lines`, `accounts_search` and
-  `transactions_create`, only to record a missing statement item (section 5); `close_preferences_get`,
-  only for the client-questions check ("Questions for an accounting firm's client"); plus ToolSearch to load them as section 1 says. Never wait on a timer or poll.
+  `transactions_create`, only to record a missing statement item (section 5); plus ToolSearch to load them as section 1 says. Never wait on a timer or poll.
+  Also `close_preferences_get`, only for the client-questions check ("Questions for an accounting
+  firm's client").
 - Do not load other skills.
 
 ## 1. Check capabilities
@@ -60,11 +61,11 @@ the host's Connectors settings and stop.
 
 Load the reconciliation tools by their exact names, never by topic words. Make one ToolSearch for
 `reconciliation_list_accounts`, `reconciliation_get`, `reconciliation_begin`, and
-`reconciliation_review` (and `close_preferences_get` when `client_request_save` is listed), when
-any is deferred, before the first reconciliation call. These tools
+`reconciliation_review`, when any is deferred, before the first reconciliation call. These tools
 stay loaded for later turns, including the turn where the user says yes to begin. Load any other
 reconciliation tool, `transactions_search`, a bank-feed tool, a tool that records a missing item, or
 one that is no longer loaded, the same way in the step that calls it.
+When `client_request_save` is listed, add `close_preferences_get` to that first ToolSearch.
 
 When that search does not return `reconciliation_get` and `reconciliation_begin`, say
 reconciliation is not available in this connection and stop. Never tell the user to begin the
@@ -101,14 +102,14 @@ Call `reconciliation_get` for the picked `account_id`.
   `statement_lines` as in section 4 when the user attached the statement, and go to section 5. When
   it is not, go to section 5's chat path.
 - **No session:** when the user has not given the statement ending date and the statement ending
-  balance yet, and `client_request_save` is listed (loaded or deferred), first call
+  balance yet, ask for them and end the turn; otherwise go to section 4. When the user attaches the
+  statement, read those two figures from it. Read a service charge or interest earned only when the
+  statement shows one.
+  Before asking for the figures, when `client_request_save` is listed (loaded or deferred), call
   `close_preferences_get` (load it by exact name). When its live policy has an enabled
   client_questions step with method `quickbooks_email`, apply
   [Client questions](#questions-for-an-accounting-firms-client): offer its next request instead of
-  only asking for the figures, and end the turn. Otherwise ask for the figures and end the turn;
-  when they are present, go to section 4. When the user attaches the
-  statement, read those two figures from it. Read a service charge or interest earned only when the
-  statement shows one.
+  only asking for the figures, and end the turn.
 
 ## 4. Begin the session
 

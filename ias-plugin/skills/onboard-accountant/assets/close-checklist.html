@@ -1,0 +1,522 @@
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* The firm's close document beside the checklist Claude read from it. The accountant edits the
+   checklist here, then presses Send to Claude: the page sends the checklist to Claude as a comment
+   (comments.sendToClaude, which brings in the Claude session watching this page) and saves itself
+   (the artifact capability) with the reviewed checklist in its data. Where it cannot send, it still
+   saves and asks the user to say "done" in the chat; where it can do neither, it offers the prompt
+   to copy into the chat. The page never calls QuickBooks; nothing reaches the firm's close policy
+   until it is saved on the close policy card. */
+:root {
+  --bg: #f6f7f5; --surface: #ffffff; --paper: #fffefb; --ink: #23302a; --muted: #5f6c66; --line: #dce2de;
+  --accent: #00694f; --accent-ink: #ffffff; --accent-soft: #e2f3ec;
+  --hl: #fff2b8; --hl-edge: #d9a800; --added: #e3f6ee; --added-edge: #2a9d74;
+  --warn: #9a5200; --warn-soft: #fcf0de;
+  --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "Avenir Next", Helvetica, Arial, sans-serif;
+  --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+  --mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #141917; --surface: #1b211e; --paper: #1d2320; --ink: #e5ebe7; --muted: #9aa7a0; --line: #303a35;
+  --accent: #7fd6b2; --accent-ink: #062a1f; --accent-soft: #173328;
+  --hl: rgba(217, 178, 58, 0.16); --hl-edge: #d9b23a; --added: rgba(59, 216, 166, 0.13); --added-edge: #3bd8a6;
+  --warn: #f0b25c; --warn-soft: #33281a; color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --bg: #141917; --surface: #1b211e; --paper: #1d2320; --ink: #e5ebe7; --muted: #9aa7a0; --line: #303a35;
+  --accent: #7fd6b2; --accent-ink: #062a1f; --accent-soft: #173328;
+  --hl: rgba(217, 178, 58, 0.16); --hl-edge: #d9b23a; --added: rgba(59, 216, 166, 0.13); --added-edge: #3bd8a6;
+  --warn: #f0b25c; --warn-soft: #33281a; color-scheme: dark; }
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--ink); font: 14px/1.5 var(--sans); }
+p { margin: 0; }
+button, input, textarea { font: inherit; color: inherit; }
+button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.wrap { max-width: 1180px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 22px 48px; display: grid; gap: 16px; }
+header { display: grid; gap: 6px; }
+h1 { margin: 0; font-size: 21px; font-weight: 600; text-wrap: balance; }
+.brand { display: flex; gap: 12px; align-items: center; min-width: 0; } .brand > div { min-width: 0; } .qbmark { flex: none; }
+.eyebrow { margin: 0 0 2px; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); font-weight: 600; }
+h2 { margin: 0; font-size: 15px; font-weight: 600; }
+.sub { color: var(--muted); font-size: 13px; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 12px; color: var(--muted); }
+.legend i { display: inline-block; width: 11px; height: 11px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; }
+.notice { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 12.5px; }
+.notice span { background: var(--warn-soft); color: var(--warn); padding: 2px 8px; border-radius: 4px; }
+/* Document and checklist side by side down to phone width; the prompt sits under both. */
+.split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; align-items: start; }
+@media (max-width: 560px) { .split { grid-template-columns: minmax(0, 1fr); } }
+.doc { background: var(--paper); border: 1px solid var(--line); border-radius: 10px; padding: 16px 16px 20px; max-height: 76vh; overflow-y: auto; overscroll-behavior: contain; font: 14.5px/1.55 var(--serif); min-width: 0; }
+.fname { font: 500 11px/1.4 var(--sans); letter-spacing: .07em; text-transform: uppercase; color: var(--muted); margin-bottom: 10px; overflow-wrap: anywhere; }
+.doc h3 { margin: 16px 0 4px; font-size: 16px; font-weight: 700; }
+.doc h3:first-of-type { margin-top: 0; }
+.ln { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; padding: 4px 8px; margin: 2px -8px; border-radius: 4px; border-left: 3px solid transparent; }
+.ln .t { flex: 1 1 16em; min-width: 0; overflow-wrap: break-word; }
+.ln .act { flex: 0 1 auto; margin-left: auto; display: inline-flex; flex-wrap: wrap; gap: 4px 8px; align-items: baseline; font: 12px/1.5 var(--sans); }
+.ln.on { background: var(--hl); border-left-color: var(--hl-edge); }
+.ln.added { background: var(--added); border-left-color: var(--added-edge); }
+.ln .why { color: var(--muted); max-width: 22em; }
+.ln .tag { color: var(--accent); font-weight: 600; }
+.side { display: grid; gap: 10px; min-width: 0; }
+.side .panel { max-height: 76vh; overflow-y: auto; overscroll-behavior: contain; }
+.out { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px 14px; align-items: start; }
+.out h2, .out .sub, .out textarea { grid-column: 1 / -1; }
+.out .copyrow { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; }
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 14px; display: grid; gap: 10px; min-width: 0; }
+.tally { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: 13px; }
+.tally b { font-variant-numeric: tabular-nums; }
+.chip { font-size: 11.5px; font-weight: 600; padding: 1px 8px; border-radius: 4px; background: var(--accent-soft); color: var(--accent); }
+ol.steps { list-style: none; margin: 0; padding: 0; display: grid; }
+.st { display: grid; grid-template-columns: 22px minmax(0, 1fr) auto; gap: 8px; align-items: start; padding: 8px 0; border-top: 1px solid var(--line); }
+.st:first-child { border-top: 0; }
+.st .n { width: 22px; height: 22px; border-radius: 50%; border: 1.5px solid var(--muted); display: inline-flex; align-items: center; justify-content: center; font-size: 10.5px; font-weight: 600; color: var(--muted); margin-top: 4px; }
+.st .body { display: grid; gap: 3px; min-width: 0; }
+.st textarea.title { width: 100%; min-width: 0; min-height: 0; padding: 3px 6px; border: 1px solid transparent; border-radius: 5px; background: transparent; font: 14px/1.4 var(--sans); resize: none; overflow: hidden; }
+.st textarea.title:hover, .st textarea.title:focus { border-color: var(--line); background: var(--bg); }
+.st small { color: var(--muted); font-size: 11.5px; padding-left: 6px; }
+.st .tools { display: inline-flex; gap: 2px; }
+.st.flash { animation: flash 1.2s ease-out; }
+@keyframes flash { from { background: var(--added); } to { background: transparent; } }
+@media (prefers-reduced-motion: reduce) { .st.flash { animation: none; } }
+.icon { border: 0; background: none; border-radius: 5px; width: 26px; height: 26px; cursor: pointer; color: var(--muted); font-size: 14px; }
+.icon:hover { background: var(--bg); color: var(--ink); }
+.icon:disabled { opacity: .3; cursor: default; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 34px; padding: 5px 14px; border-radius: 7px; border: 1px solid var(--accent); background: transparent; color: var(--accent); font-weight: 600; cursor: pointer; }
+.btn.primary { background: var(--accent); color: var(--accent-ink); }
+.btn:disabled { opacity: .45; cursor: default; }
+.mini { border: 0; background: none; padding: 1px 4px; border-radius: 4px; color: var(--accent); font: 600 12px/1.5 var(--sans); cursor: pointer; }
+.mini:hover { background: var(--accent-soft); }
+.addrow { display: flex; gap: 6px; }
+.addrow input { flex: 1; min-width: 0; padding: 6px 8px; border: 1px solid var(--line); border-radius: 7px; background: var(--bg); }
+textarea { width: 100%; min-height: 120px; resize: vertical; padding: 8px; border: 1px solid var(--line); border-radius: 7px; background: var(--bg); font: 12px/1.45 var(--mono); }
+.status { font-size: 12.5px; color: var(--accent); min-height: 1.2em; }
+.empty { color: var(--muted); font-size: 13px; padding: 6px 0; }
+.err { color: var(--warn); }
+.notice span.sent { background: var(--accent-soft); color: var(--accent); }
+.out details { grid-column: 1 / -1; }
+.out details summary { cursor: pointer; width: fit-content; margin-bottom: 8px; }
+</style>
+<div class="wrap" id="app"><p class="empty">Loading your checklist…</p></div>
+<script>
+'use strict';
+/* What the page republishes from: its own script and style, exactly as the skill wrote them. */
+const SELF_SCRIPT = document.currentScript ? document.currentScript.textContent : null;
+const RUNTIME = typeof window !== 'undefined' && window.claude && typeof window.claude.use === 'function' ? window.claude : null;
+const TYPES = { categorize: 'Categorize', post_by_month_end: 'Month-end posting', client_questions: 'Client questions', receipts: 'Receipts', reconcile: 'Reconcile', reports: 'Reports', flux_analysis: 'Flux analysis', manual: 'Manual step', rule: 'Rule' };
+const ONCE = new Set(['categorize', 'post_by_month_end', 'client_questions', 'receipts', 'reconcile', 'reports', 'flux_analysis']);
+const MAX_STEPS = 60;
+
+// QuickBooks mark (shared/brand/quickbooks.ts), inline so the page needs no remote asset.
+function qbMark() {
+  const mark = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  for (const [k, v] of Object.entries({ width: 32, height: 32, viewBox: '0 0 32 32', fill: 'none', 'aria-hidden': 'true', focusable: 'false', class: 'qbmark' })) mark.setAttribute(k, v);
+  for (const [d, fill] of [
+    ['M16 32C24.8366 32 32 24.8366 32 16C32 7.16343 24.8366 0 16 0C7.16343 0 0 7.16343 0 16C0 24.8366 7.16343 32 16 32Z', '#2CA01C'],
+    ['M10.6646 9.77771C7.22755 9.77771 4.44446 12.7432 4.44446 16.3971C4.44446 20.0548 7.22755 23.0165 10.6646 23.0165C10.9596 23.0165 11.2582 23.0165 11.5532 23.0165V20.5579H10.6646C8.50712 20.5579 6.75481 18.6931 6.75481 16.3971C6.75481 14.1011 8.50712 12.2363 10.6646 12.2363H12.8008C12.8008 12.2363 12.8008 24.8548 12.8008 25.0969C12.8008 26.4548 13.8351 27.5555 15.1111 27.5555V9.77771C15.1111 9.77771 12.719 9.77771 10.6646 9.77771Z', '#fff'],
+    ['M22.2243 23.1112C25.6614 23.1112 28.4445 20.294 28.4445 16.8228C28.4445 13.348 25.6614 10.5343 22.2243 10.5343C21.9293 10.5343 21.6308 10.5343 21.3358 10.5343V12.87H22.2243C24.3819 12.87 26.1342 14.6416 26.1342 16.8228C26.1342 19.0039 24.3819 20.7755 22.2243 20.7755H20.0882C20.0882 20.7755 20.0882 8.78796 20.0882 8.55799C20.0882 7.26796 19.0539 6.22229 17.7778 6.22229V23.1112C17.7778 23.1112 20.1699 23.1112 22.2243 23.1112Z', '#fff'],
+  ]) {
+    const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    path.setAttribute('d', d);
+    path.setAttribute('fill', fill);
+    mark.append(path);
+  }
+  return mark;
+}
+
+function el(tag, cls, text) {
+  const node = document.createElement(tag);
+  if (cls) node.className = cls;
+  if (text !== undefined) node.textContent = text;
+  return node;
+}
+function button(cls, text, onClick, label) {
+  const b = el('button', cls, text);
+  b.type = 'button';
+  if (label) b.setAttribute('aria-label', label);
+  b.addEventListener('click', onClick);
+  return b;
+}
+
+function boot() {
+  const app = document.getElementById('app');
+  let data;
+  try {
+    data = JSON.parse(document.getElementById('claudebooks-data').textContent);
+  } catch {
+    app.replaceChildren(el('p', 'err', 'This checklist page is missing its data. Ask Claude to build it again.'));
+    return;
+  }
+  const lines = Array.isArray(data.lines) ? data.lines : [];
+  let seq = 0;
+  // A page saved with Send to Claude reopens on the checklist as it was sent.
+  const review = data.review && Array.isArray(data.review.items) ? data.review : null;
+  const S = {
+    steps: review
+      ? review.items.filter((r) => r && r.step && typeof r.step.step_type === 'string' && typeof r.title === 'string').map((r) => ({ id: `s${seq++}`, step: r.step, title: r.title, from: r.from === 'typed' ? 'typed' : 'file', lineAt: Number.isInteger(r.line_at) ? r.line_at : -1 }))
+      : (Array.isArray(data.steps) ? data.steps : []).map((step, i) => ({ id: `s${seq++}`, step, title: step.title, from: 'file', lineAt: lines.findIndex((l) => l.kind === 'step' && l.step === i) })),
+    flash: null,
+    status: '',
+    /* The artifact capability once the viewer resolves it; null where the page cannot save itself. */
+    saver: null,
+    /* The comments capability, and whether sendToClaude can go through for this viewer now. */
+    commenter: null,
+    canSend: 'off',
+    sending: false,
+  };
+  const recheckSend = () => {
+    if (!S.commenter || typeof S.commenter.canSendToClaude !== 'function') return Promise.resolve();
+    return S.commenter.canSendToClaude().then((v) => { if (v !== S.canSend) { S.canSend = v; render(); } }, () => { S.canSend = 'off'; });
+  };
+  if (RUNTIME) {
+    Promise.resolve().then(() => RUNTIME.use('artifact')).then((ns) => { if (ns) { S.saver = ns; render(); } }, () => undefined);
+    Promise.resolve().then(() => RUNTIME.use('comments')).then((ns) => { if (ns) { S.commenter = ns; return recheckSend(); } return undefined; }, () => undefined);
+  }
+  /* A comment holds at most 4 KiB; a longer checklist is saved for Claude to read instead. */
+  const fitsComment = (text) => unescape(encodeURIComponent(text)).length <= 4000;
+  const canComment = () => Boolean(S.commenter) && S.canSend === 'available';
+  // Send is offered only when it can do something: save the page, or send a checklist that fits a comment.
+  const canSendAny = () => Boolean(S.saver) || (canComment() && fitsComment(prompt()));
+
+  const typeOn = (type) => S.steps.some((s) => s.step.step_type === type);
+  const lineStep = (i) => S.steps.findIndex((s) => s.lineAt === i);
+  const blocked = (line) => ONCE.has(line.step.step_type) && typeOn(line.step.step_type);
+  const addable = () => {
+    const seen = new Set();
+    return lines.map((l, i) => [l, i]).filter(([l, i]) => {
+      if (l.kind !== 'suggestion' || !l.step || lineStep(i) >= 0 || blocked(l)) return false;
+      if (!ONCE.has(l.step.step_type)) return true;
+      if (seen.has(l.step.step_type)) return false;
+      seen.add(l.step.step_type);
+      return true;
+    });
+  };
+
+  function addLine(i) {
+    const line = lines[i];
+    if (!line || line.kind !== 'suggestion' || lineStep(i) >= 0 || blocked(line) || S.steps.length >= MAX_STEPS) return false;
+    const id = `s${seq++}`;
+    S.steps.push({ id, step: line.step, title: line.step.title, from: 'file', lineAt: i });
+    S.flash = id;
+    return true;
+  }
+  function removeAt(index) {
+    S.steps.splice(index, 1);
+  }
+  function move(index, by) {
+    const to = index + by;
+    if (to < 0 || to >= S.steps.length) return;
+    const [s] = S.steps.splice(index, 1);
+    S.steps.splice(to, 0, s);
+  }
+
+  /* The prompt to paste: the checklist as the close policy card takes it. No document text, only
+     each step's title (the firm's words, as edited here). */
+  function payload() {
+    const steps = S.steps.map((s) => {
+      const title = s.title.trim() || s.step.title;
+      const cameFrom = s.from === 'typed' ? 'added' : title !== s.step.title || s.step.came_from === 'edited' ? 'edited' : 'file';
+      const out = { step_type: s.step.step_type, title, came_from: cameFrom };
+      if (s.step.detail) out.detail = s.step.detail;
+      if (s.step.schedule) out.schedule = s.step.schedule;
+      if (s.step.settings) out.settings = s.step.settings;
+      return out;
+    });
+    return { source: 'file', file_name: data.file_name || null, steps };
+  }
+  function prompt() {
+    return `Use this close checklist for my firm, reviewed in the checklist page. Open the close policy card on the review.\n\n\`\`\`json\n${JSON.stringify(payload(), null, 1)}\n\`\`\``;
+  }
+
+  /* The whole page as the skill built it, with `next` as its data: the shape the Artifact tool
+     publishes (the reset style in the head, the page content in the body), never the live DOM. */
+  function pageSource(next) {
+    const style = app.previousElementSibling && app.previousElementSibling.tagName === 'STYLE' ? app.previousElementSibling.textContent : null;
+    if (SELF_SCRIPT === null || style === null) return null;
+    const esc = (t) => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;');
+    const headStyle = document.head && document.head.querySelector('style') ? document.head.querySelector('style').textContent : '';
+    const json = JSON.stringify(next).replace(/</g, '\\u003c').replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029');
+    return '<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>' + headStyle + '</style></head><body>'
+      + `<title>${esc(document.title || data.title || 'Close checklist')}</title>`
+      + '<meta name="claude:viewport-fit-sides" content="cover">\n<style>' + style + '</style>\n'
+      + '<div class="wrap" id="app"><p class="empty">Loading your checklist…</p></div>\n<script>' + SELF_SCRIPT + '<' + '/script>\n'
+      + '<script type="application/json" id="claudebooks-data">\n' + json + '\n<' + '/script></body></html>';
+  }
+
+  /* Send to Claude, from the viewer's press: first the checklist as a comment sent to Claude (so
+     Claude acts now), then the page saved with it (so the edits are kept, and a later change asked
+     in chat starts from them). Saving reloads every open view, this one included, so it goes last.
+     Without the comment send, the saved page is what Claude reads when the user says "done". */
+  async function send() {
+    if (S.sending || !canSendAny()) return;
+    // What is sent and saved is fixed here; the page is locked until it is done, so nothing typed
+    // meanwhile is lost when the saved version reloads.
+    const text = prompt();
+    const items = S.steps.map((s) => ({ step: s.step, title: s.title, from: s.from, line_at: s.lineAt }));
+    const checklist = payload();
+    const viaComment = canComment() && fitsComment(text);
+    S.sending = true;
+    S.status = 'Sending to Claude…';
+    render();
+    let sent = false;
+    if (viaComment) {
+      try {
+        const anchor = await S.commenter.anchorFor(app.querySelector('.out') || app);
+        await S.commenter.sendToClaude({ anchor, text });
+        sent = true;
+      } catch {
+        // Nothing reached Claude (claude_unavailable posts nothing): fall back to saving for "done".
+        void recheckSend();
+      }
+    }
+    const done = sent ? 'Sent. Claude opens the close policy card in the chat.' : null;
+    if (S.saver) {
+      const html = pageSource({ ...data, review: { sent_at: new Date().toISOString(), via: sent ? 'comment' : 'page', items, checklist } });
+      if (html === null) {
+        S.saver = null;
+        S.status = done || 'It could not be sent. Copy the prompt below instead.';
+      } else {
+        try {
+          await S.saver.publish(html);
+          S.status = done || 'Saved. Say "done" in the chat and Claude opens the close policy card.';
+        } catch (e) {
+          const code = e && e.code;
+          if (code === 'not_granted' || code === 'not_writer') S.saver = null;
+          S.status = sent
+            ? 'Sent to Claude, but this page could not keep your edits: send again after any change.'
+            : code === 'conflict'
+              ? 'A newer version of this page was just saved. It reloads with it; check your checklist and send again.'
+              : code === 'not_granted' || code === 'not_writer'
+                ? 'This page cannot save here. Copy the prompt below instead.'
+                : 'It could not be sent. Try again, or copy the prompt below instead.';
+        }
+      }
+    } else {
+      S.status = done || 'It could not be sent. Copy the prompt below instead.';
+    }
+    S.sending = false;
+    render();
+  }
+
+  function docLine(line, i) {
+    if (line.kind === 'heading') return el('h3', '', line.text);
+    const row = el('div', 'ln');
+    const text = el('span', 't', line.text);
+    text.id = `line-${i}`;
+    const act = el('span', 'act');
+    row.append(text, act);
+    if (line.kind === 'left_out') {
+      act.append(el('span', 'why', line.why || 'Not on your checklist'));
+      return row;
+    }
+    const at = lineStep(i);
+    if (at >= 0) {
+      row.classList.add(line.kind === 'step' ? 'on' : 'added');
+      act.append(el('span', 'tag', `✓ Step ${at + 1}`));
+      if (line.kind === 'suggestion') {
+        const undo = button('mini', 'Undo', () => { removeAt(lineStep(i)); render(); });
+        undo.setAttribute('aria-describedby', text.id);
+        act.append(undo);
+      }
+      return row;
+    }
+    if (line.kind === 'step') {
+      act.append(el('span', 'why', 'You removed this step'));
+      return row;
+    }
+    if (!line.step) return row;
+    if (blocked(line)) {
+      act.append(el('span', 'why', 'Already on your checklist'));
+      return row;
+    }
+    const add = button('mini', `+ Add as ${(TYPES[line.step.step_type] || 'a step').toLowerCase()}`, () => { addLine(i); render(); });
+    add.title = line.why || '';
+    add.setAttribute('aria-describedby', text.id);
+    act.append(add);
+    return row;
+  }
+
+  function stepRow(s, index) {
+    const li = el('li', `st${S.flash === s.id ? ' flash' : ''}`);
+    li.append(el('span', 'n', String(index + 1)));
+    const body = el('span', 'body');
+    const input = el('textarea', 'title');
+    input.rows = 1;
+    input.maxLength = 160;
+    input.value = s.title;
+    input.id = `title-${s.id}`;
+    input.setAttribute('aria-label', `Step ${index + 1} title`);
+    input.addEventListener('input', () => { s.title = input.value.replace(/\n/g, ' '); grow(input); updatePrompt(); });
+    input.addEventListener('keydown', (e) => { if (e.key === 'Enter') e.preventDefault(); });
+    const where = data.sample ? 'the sample' : 'your document';
+    const kind = s.from === 'typed' ? 'Added by you' : s.lineAt >= 0 && lines[s.lineAt] && lines[s.lineAt].kind === 'suggestion' ? `Added from ${where}` : `From ${where}`;
+    body.append(input, el('small', '', `${TYPES[s.step.step_type] || 'Step'} · ${kind}`));
+    const tools = el('span', 'tools');
+    const up = button('icon', '↑', () => { move(index, -1); render(); }, `Move step ${index + 1} up`);
+    up.disabled = index === 0;
+    const down = button('icon', '↓', () => { move(index, 1); render(); }, `Move step ${index + 1} down`);
+    down.disabled = index === S.steps.length - 1;
+    tools.append(up, down, button('icon', '✕', () => { removeAt(index); render(); }, `Remove step ${index + 1}`));
+    li.append(body, tools);
+    return li;
+  }
+
+  /* A title field is as tall as its text, so long titles wrap instead of being cut off. */
+  function grow(area) {
+    area.style.height = 'auto';
+    area.style.height = `${area.scrollHeight}px`;
+  }
+  let promptBox;
+  /* The checklist is still exactly what was last sent: only then does the "Sent" note hold. */
+  function unchangedSinceSent() {
+    return Boolean(review && review.sent_at && review.checklist && JSON.stringify(payload()) === JSON.stringify(review.checklist));
+  }
+  function updatePrompt() {
+    const sentNote = document.getElementById('sent-note');
+    if (sentNote) sentNote.hidden = !unchangedSinceSent();
+    if (promptBox) promptBox.value = prompt();
+  }
+
+  function render() {
+    // Add all adds only what still fits: a close policy holds at most MAX_STEPS steps.
+    const room = Math.max(0, MAX_STEPS - S.steps.length);
+    const left = addable().slice(0, room);
+    const over = S.steps.length - MAX_STEPS;
+    const header = el('header');
+    const titles = el('div');
+    titles.append(el('p', 'eyebrow', 'Intuit Accountant Suite · Close checklist'), el('h1', '', data.title || 'Your close checklist'));
+    const brand = el('div', 'brand');
+    brand.append(qbMark(), titles);
+    header.append(brand);
+    const then = canSendAny() ? 'then press Send to Claude' : 'then copy the prompt into the chat';
+    header.append(el('p', 'sub', data.sample
+      ? `A sample month-end close policy beside the checklist it makes. Use it as it is, or rename, reorder, remove or add steps to match your firm, ${then}. Nothing is saved to your firm until you save it on the close policy card.`
+      : `Your document beside the checklist I read from it. Rename, reorder, remove or add steps, ${then}. Nothing is saved to your firm until you save it on the close policy card.`));
+    const legend = el('div', 'legend');
+    for (const [label, bg, edge] of [['Picked by Claude', 'var(--hl)', 'var(--hl-edge)'], ['Added by you', 'var(--added)', 'var(--added-edge)'], ['Not on your checklist', 'var(--surface)', 'var(--line)']]) {
+      const item = el('span');
+      const sw = el('i');
+      sw.style.background = bg;
+      sw.style.boxShadow = `inset 0 0 0 1px ${edge}`;
+      item.append(sw, document.createTextNode(label));
+      legend.append(item);
+    }
+    header.append(legend);
+    const notes = el('div', 'notice');
+    if (data.client_lines_left_out > 0) notes.append(el('span', '', `${data.client_lines_left_out} ${data.client_lines_left_out === 1 ? 'line' : 'lines'} with client details left out of this page`));
+    if (data.truncated) notes.append(el('span', '', 'Showing the first 300 lines of your document'));
+    if (review && review.sent_at) {
+      // Hidden once the checklist has edits that were not sent: "done" would read the older one.
+      const when = new Date(review.sent_at);
+      const at = Number.isNaN(when.getTime()) ? '' : ` at ${when.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}`;
+      const sentNote = el('span', 'sent', review.via === 'comment'
+        ? `Sent to Claude${at}. Nothing happened in the chat? Say "done" there.`
+        : `Saved${at}. Say "done" in the chat and Claude opens the close policy card.`);
+      sentNote.id = 'sent-note';
+      sentNote.hidden = !unchangedSinceSent();
+      notes.append(sentNote);
+    }
+    if (notes.childElementCount) header.append(notes);
+
+    const doc = el('section', 'doc');
+    doc.setAttribute('aria-label', `${data.file_name || 'Your document'}, as Claude read it`);
+    doc.append(el('div', 'fname', data.sample ? `${data.file_name || 'Sample close policy'} · a sample to start from` : `${data.file_name || 'Your document'} · as Claude read it · private to you`));
+    if (lines.length === 0) doc.append(el('p', 'empty', 'No document text was included.'));
+    lines.forEach((line, i) => doc.append(docLine(line, i)));
+
+    const side = el('div', 'side');
+    const list = el('div', 'panel');
+    const tally = el('div', 'tally');
+    const count = el('span');
+    count.append(el('b', '', String(S.steps.length)), document.createTextNode(` ${S.steps.length === 1 ? 'step' : 'steps'} on your checklist`));
+    tally.append(count, el('span', 'chip', `${left.length} more you can add`));
+    list.append(el('h2', '', 'Your checklist'), tally);
+    const ol = el('ol', 'steps');
+    S.steps.forEach((s, i) => ol.append(stepRow(s, i)));
+    if (S.steps.length === 0) list.append(el('p', 'empty', 'No steps yet. Add lines from your document or type one below.'));
+    list.append(ol);
+    if (over > 0) list.append(el('p', 'err', `A close policy holds at most ${MAX_STEPS} steps. Remove ${over} to ${canSendAny() ? 'send it' : 'copy the prompt'}.`));
+    const addAll = button('btn', `+ Add all ${left.length} remaining`, () => {
+      for (const [, i] of addable()) if (!addLine(i) && S.steps.length >= MAX_STEPS) break;
+      S.flash = null;
+      render();
+    });
+    addAll.disabled = left.length === 0;
+    const typed = el('input');
+    typed.type = 'text';
+    typed.id = 'new-step';
+    typed.maxLength = 160;
+    typed.placeholder = 'Add a step in your words, e.g. Review payroll liabilities';
+    typed.setAttribute('aria-label', 'New step');
+    const addTyped = () => {
+      const title = typed.value.trim();
+      if (!title || S.steps.length >= MAX_STEPS) return;
+      const id = `s${seq++}`;
+      S.steps.push({ id, step: { step_type: 'manual', title, came_from: 'added' }, title, from: 'typed', lineAt: -1 });
+      S.flash = id;
+      render();
+      const next = document.getElementById('new-step');
+      if (next) next.focus();
+    };
+    typed.addEventListener('keydown', (e) => { if (e.key === 'Enter') addTyped(); });
+    const row = el('div', 'addrow');
+    row.append(typed, button('btn', 'Add', addTyped));
+    list.append(addAll, row);
+
+    const out = el('div', 'panel out');
+    out.append(el('h2', '', 'When it looks right'));
+    out.append(el('p', 'sub', canSendAny()
+      ? 'Send it to Claude. Claude opens the close policy card on the review, where you choose who it applies to and save. You can change it here and send again.'
+      : 'Copy this prompt and paste it into the chat. Claude opens the close policy card on the review, where you choose who it applies to and save.'));
+    promptBox = el('textarea');
+    promptBox.id = 'prompt';
+    promptBox.readOnly = true;
+    promptBox.setAttribute('aria-label', 'Prompt to paste into the chat');
+    promptBox.value = prompt();
+    const status = el('p', 'status', S.status);
+    status.setAttribute('role', 'status');
+    const copy = button(canSendAny() ? 'btn' : 'btn primary', 'Copy prompt', () => {
+      const done = () => { S.status = 'Copied. Paste it into the chat with Claude.'; status.textContent = S.status; };
+      const fallback = () => {
+        // The prompt may be folded away under "Show the prompt to copy": open it so it can be selected.
+        const fold = promptBox.closest('details');
+        if (fold) fold.open = true;
+        promptBox.focus(); promptBox.select(); S.status = 'Selected. Press Cmd+C (Ctrl+C) to copy, then paste it into the chat.'; status.textContent = S.status;
+      };
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(promptBox.value).then(done, fallback);
+        else fallback();
+      } catch { fallback(); }
+    });
+    copy.disabled = S.steps.length === 0 || over > 0;
+    const copyRow = el('div', 'copyrow');
+    if (canSendAny()) {
+      const sendBtn = button('btn primary', S.sending ? 'Sending…' : 'Send to Claude', () => { void send(); });
+      sendBtn.disabled = S.sending || S.steps.length === 0 || over > 0;
+      copyRow.append(sendBtn, copy, status);
+      // The prompt stays available, folded away, for a chat that does not pick the page up.
+      const more = el('details');
+      more.append(el('summary', 'mini', 'Show the prompt to copy'), promptBox);
+      out.append(copyRow, more);
+    } else {
+      copyRow.append(copy, status);
+      out.append(copyRow, promptBox);
+    }
+    side.append(list);
+
+    const split = el('div', 'split');
+    split.append(doc, side);
+    app.replaceChildren(header, split, out);
+    split.inert = S.sending;
+    for (const b of out.querySelectorAll('button')) if (S.sending) b.disabled = true;
+    for (const area of app.querySelectorAll('textarea.title')) grow(area);
+    if (S.flash) {
+      const flashed = S.flash;
+      setTimeout(() => { if (S.flash === flashed) S.flash = null; }, 1200);
+    }
+  }
+  render();
+}
+
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+else boot();
+</script>
+<script type="application/json" id="claudebooks-data">

@@ -2,7 +2,7 @@ metadata-schema-version: 1.0.0
 # Written by the release pipeline: the plugin version at which this skill's
 # content last changed. Do not hand-edit — an edit here is overwritten on the
 # next release that touches the skill.
-skill-version: 4.12.0
+skill-version: 5.2.1
 
 skills-registry-metadata:
   # Always "3p" for a skill shipped in a plugin: the consuming runtime is a
@@ -24,7 +24,7 @@ skills-registry-metadata:
   # No `evaluation:` block: it is optional, but once present it requires at
   # least one eval target naming an Intuit agent image, which a third-party
   # skill does not have. It is evaluated by this plugin's evals.json instead.
-  # fqn for reference: Intuit.nocode.execution.claudebooksplugin:onboard
+  # fqn for reference: Intuit.nocode.execution.claudebooksplugin:client-requests
 
 # cg-agent-runtime / omni are first-party consumer surfaces; a plugin skill
 # declares neither.

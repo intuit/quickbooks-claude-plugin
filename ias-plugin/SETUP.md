@@ -18,14 +18,17 @@ from a hosted MCP connector declared in the plugin's `.mcp.json`.
 
 4. Type `/` and confirm these commands are listed:
 
-   - `/intuit-accountant-suite:onboard`
    - `/intuit-accountant-suite:configure`
-      - `/intuit-accountant-suite:categorize-transactions`
+   - `/intuit-accountant-suite:onboard-accountant`
+   - `/intuit-accountant-suite:advisory`
+   - `/intuit-accountant-suite:client-requests`
+   - `/intuit-accountant-suite:categorize-transactions`
    - `/intuit-accountant-suite:review-bank-feed`
    - `/intuit-accountant-suite:switch-company`
-   - `/intuit-accountant-suite:connect-bank`
    - `/intuit-accountant-suite:reconcile`
    - `/intuit-accountant-suite:create-reports`
+   - `/intuit-accountant-suite:books-close-dashboard`
+   - `/intuit-accountant-suite:accountant-reports`
    - `/intuit-accountant-suite:qb-labs-feedback`
 
 If they are missing, remove the installed Intuit Accountant Suite plugin, upload the latest file,
@@ -42,7 +45,7 @@ connector on their own seat.
 
 **Add the plugin's connector.** The plugin page lists its own Intuit Accountant Suite connector; click
 **Add** on that row and follow the connector's guidance. It is the accountant connector,
-not the QuickBooks Labs one.
+not the Intuit QuickBooks one.
 
 The skills are tested on Sonnet. On Haiku, Claude may skip the steps that load another skill or a
 skill's reference files, so choose Sonnet for onboarding.

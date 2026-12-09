@@ -1,0 +1,1453 @@
+<!-- Intuit Accountant Suite firm close dashboard template. Build the file from a title element, this template
+     unchanged, the page config JSON, then </script>. The page fetches every figure through Intuit Accountant Suite. -->
+<style>
+:root{color-scheme:light dark;--bg:#f6f7f6;--surface:#fff;--fg:#393a3d;--muted:#6b6c72;--border:#d4d7dc;--soft:#f0f4f6;--accent:#003e31;--wash:#e4f3ee;--warn:#512e0b;--warn-bg:#ffcec4;--err:#a30d0d;--link:#1a56db;--ready:#b7791f;--unknown:#8d9096}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#111513;--surface:#181e1b;--fg:#e7ede9;--muted:#9aa8a0;--border:#2b3631;--soft:#1f2723;--accent:#52d19b;--wash:#16352a;--warn:#ffcc66;--warn-bg:#3a2a10;--err:#ff8178;--link:#8ea5ff;--ready:#f2c14e;--unknown:#6b7570}}
+:root[data-theme="dark"]{--bg:#111513;--surface:#181e1b;--fg:#e7ede9;--muted:#9aa8a0;--border:#2b3631;--soft:#1f2723;--accent:#52d19b;--wash:#16352a;--warn:#ffcc66;--warn-bg:#3a2a10;--err:#ff8178;--link:#8ea5ff;--ready:#f2c14e;--unknown:#6b7570}
+/* Data visualization tokens: QuickBooks Data Visualization Framework (color-data-*). Series take
+   them in order: primary, secondary, tertiary, then category 1-10. Semantic colors are for KPI change only. */
+:root{--data-1:#00bb42;--data-2:#00856d;--data-3:#8f4bff;--data-4:#00d0e0;--data-5:#00b797;--data-6:#17497f;--data-7:#fca354;--data-8:#f7576c;--data-9:#d72792;--data-10:#6100c2;--data-11:#a1cc3b;--data-12:#5dabff;--data-13:#f9c741;--data-positive:#00892e;--data-attention:#e56c1d;--data-negative:#db334d;--data-neutral:#e2e9ed;--grid:#d5dee3;--axis:#c3ced5;--text-2:#4c555b}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--data-1:#3bd85e;--data-2:#00a286;--data-3:#8f4bff;--data-4:#38e8f6;--data-5:#00d5b0;--data-6:#7cbcff;--data-7:#fca354;--data-8:#f7576c;--data-9:#ffee00;--data-10:#b496ff;--data-11:#c5ef71;--data-12:#5dabff;--data-13:#f9c741;--data-positive:#53b700;--data-attention:#ff8000;--data-negative:#e43834;--data-neutral:#3a4540;--grid:#2b3631;--axis:#45524b;--text-2:#9aa8a0}}
+:root[data-theme="dark"]{--data-1:#3bd85e;--data-2:#00a286;--data-3:#8f4bff;--data-4:#38e8f6;--data-5:#00d5b0;--data-6:#7cbcff;--data-7:#fca354;--data-8:#f7576c;--data-9:#ffee00;--data-10:#b496ff;--data-11:#c5ef71;--data-12:#5dabff;--data-13:#f9c741;--data-positive:#53b700;--data-attention:#ff8000;--data-negative:#e43834;--data-neutral:#3a4540;--grid:#2b3631;--axis:#45524b;--text-2:#9aa8a0}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.45 "AvenirNext forINTUIT","Avenir Next",system-ui,-apple-system,"Segoe UI",sans-serif}
+#app{max-width:1120px;margin:0 auto;padding:20px 16px 40px;display:grid;gap:14px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:16px 18px;min-width:0}
+h1{font-size:20px;margin:2px 0}h2{font-size:16px;margin:0 0 10px}
+.eyebrow{margin:0;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--accent);font-weight:700}
+.muted{color:var(--muted)}.small{font-size:12.5px}
+.qbmark{flex:none;display:flex}.brand h1,.brand p{overflow-wrap:anywhere}.brand p.muted{margin:2px 0 0}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.spread{justify-content:space-between}
+button,select,input{font:inherit;color:inherit}
+.btn{border:1px solid var(--accent);color:var(--accent);background:transparent;border-radius:8px;padding:5px 12px;font-weight:600;cursor:pointer}
+.btn.primary{background:var(--accent);color:var(--surface)}.btn:disabled{opacity:.5;cursor:default}
+.btn.quiet{border-color:var(--link);color:var(--link);padding:5px 12px}
+.linkish{border:0;background:none;color:var(--link);padding:0;cursor:pointer;text-align:left;font-weight:600}
+select,input[type=search]{border:1px solid var(--border);border-radius:8px;padding:5px 8px;background:var(--surface)}
+.headline{font-size:22px;font-weight:700;margin:4px 0 10px}
+.bar{display:flex;height:30px;border-radius:8px;overflow:hidden;gap:2px}
+.bar button{border:0;color:#fff;font-weight:700;cursor:pointer;min-width:28px}
+.bar button[aria-pressed=true]{outline:3px solid var(--fg);outline-offset:-3px}
+.s-closed{background:var(--accent)}.s-ready{background:var(--ready)}.s-work{background:var(--link)}.s-blocked{background:var(--err)}.s-unknown,.s-loading,.s-unchecked{background:var(--unknown)}
+.key{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:8px;font-size:12.5px;color:var(--muted)}.key i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px}
+.buckets{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-bottom:10px}
+.bucket{border:1px solid var(--border);background:var(--soft);border-radius:10px;padding:8px;text-align:left;cursor:pointer}
+.bucket[aria-pressed=true]{border-color:var(--accent);background:var(--wash)}
+.bucket .lbl{display:block;font-weight:700}.bucket .num{display:block;font-size:20px;line-height:1.2;font-variant-numeric:tabular-nums}.bucket .hot{display:block;color:var(--err);font-size:12px;min-height:16px}
+.table-wrap,.adv-table{border:1px solid var(--border);border-radius:12px}.table-wrap{overflow-x:visible}.adv-table{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{padding:7px 9px;border-bottom:1px solid var(--border);text-align:left;vertical-align:top}
+.task-table th,.task-table td,.clients-table th,.clients-table td{overflow-wrap:anywhere}
+.task-table,.clients-table{table-layout:fixed}.task-table th:nth-child(1){width:9%}.task-table th:nth-child(2){width:20%}.task-table th:nth-child(3){width:14%}.task-table th:nth-child(4){width:30%}.task-table th:nth-child(5){width:12%}.task-table th:nth-child(6){width:15%}
+.clients-table th:nth-child(1){width:18%}.clients-table th:nth-child(2){width:10%}.clients-table th:nth-child(3){width:9%}.clients-table th:nth-child(4){width:9%}.clients-table th:nth-child(5){width:12%}.clients-table .chip{white-space:normal}
+thead th{position:sticky;top:0;font-size:11px;color:var(--muted);background:var(--surface);font-weight:700;text-transform:uppercase;letter-spacing:.03em}
+tr.group td{background:var(--soft);font-weight:700}
+.chip{display:inline-block;font-size:11px;font-weight:700;border-radius:999px;padding:1px 8px;white-space:nowrap}
+.chip.urgent,.chip.blocked{background:var(--warn-bg);color:var(--warn)}.chip.due,.chip.work{background:var(--soft);color:var(--fg)}
+.chip.watch,.chip.unknown,.chip.loading,.chip.unchecked{background:var(--soft);color:var(--muted)}.chip.ok,.chip.closed,.chip.ready{background:var(--wash);color:var(--accent)}
+.cq{color:var(--muted);margin-top:2px}.cq-replied{color:var(--accent);font-weight:650}.cell-ok{color:var(--accent);font-weight:700}.cell-bad{color:var(--err);font-weight:700}.cell-n{font-weight:700}
+.late{color:var(--err);font-weight:600}
+.state{padding:12px 14px;border-radius:8px;border:1px dashed var(--border);color:var(--muted)}
+.state p{margin:2px 0}.state b{color:var(--fg)}.state.error{border:1px solid var(--err)}.state.error b{color:var(--err)}
+.code{font-family:ui-monospace,SFMono-Regular,monospace;font-size:12px;color:var(--muted)}
+.steps{list-style:none;margin:10px 0;padding:0;display:grid;gap:6px}
+.steps li{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--border);border-radius:10px;padding:8px 10px}
+.steps .dot{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-weight:700;flex:none;background:var(--soft)}
+.steps .done{background:var(--wash);color:var(--accent)}.steps .stuck{background:var(--warn-bg);color:var(--warn)}
+.steps .grow{flex:1;min-width:0}.steps small{display:block;color:var(--muted)}
+.prompt{border:1px solid var(--border);background:var(--soft);border-radius:10px;padding:10px 12px;margin-top:10px}
+.prompt p{margin:6px 0 0;user-select:all}
+.note{font-size:12.5px;color:var(--muted);margin:8px 0 0}
+.workhead{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:12px}
+.tabs{display:flex}
+.tabs button{background:var(--surface);border:1px solid var(--border);margin-left:-1px;padding:6px 14px;font-size:13px;color:var(--muted);cursor:pointer;white-space:nowrap}
+.tabs button:first-child{margin-left:0;border-radius:8px 0 0 8px}.tabs button:last-child{border-radius:0 8px 8px 0}
+.tabs button[aria-current]{position:relative;z-index:1;border-color:var(--accent);color:var(--accent);font-weight:600}
+.tabs button:focus-visible{position:relative;z-index:2}
+.tools{margin-bottom:10px}.task-tools{margin-bottom:16px}
+.linkish[aria-expanded]{display:inline-flex}.linkish[aria-expanded]::before{content:"\25B8";display:inline-block;width:1.1em;flex:none}.linkish[aria-expanded=true]::before{content:"\25BE"}
+.task-actions{justify-content:flex-end;margin-top:8px}.task-actions:empty{display:none}
+tr.open-row td{background:var(--wash)}
+tr.detail td{background:var(--soft);padding:10px 12px}
+tr.detail .steps li{background:var(--surface)}
+.toast{position:fixed;z-index:10;left:50%;bottom:16px;transform:translateX(-50%);width:max-content;max-width:calc(100vw - 32px);display:flex;gap:12px;align-items:center;background:var(--fg);color:var(--surface);border-radius:10px;padding:8px 12px;font-size:13px;box-shadow:0 4px 16px rgba(0,0,0,.25);transition:opacity .4s}
+.toast.out{opacity:0}
+.toast button{border:0;background:none;color:inherit;font-weight:700;text-decoration:underline;cursor:pointer;padding:0}
+@media (prefers-reduced-motion:reduce){.toast{transition:none}}
+.pagetabs{display:flex;gap:4px;border-bottom:1px solid var(--border);margin:14px -18px -16px;padding:0 14px}
+.pagetab{border:0;background:none;padding:9px 12px;font-weight:700;color:var(--muted);cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-1px}
+.pagetab[aria-current=true]{color:var(--accent);border-bottom-color:var(--accent)}
+.advisory{display:grid;gap:14px}.section{display:grid;gap:4px}.section p{margin:0}.section p,.section li,.section td{white-space:pre-line}.section ul{margin:0;padding-left:18px}
+.label{font-size:11px;font-weight:700;text-transform:uppercase;color:var(--muted);letter-spacing:.03em}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+.kpi{border:1px solid var(--grid);border-radius:12px;padding:12px 14px;display:grid;gap:2px;min-width:0}
+.kpi .k-label{font-size:12px;color:var(--text-2)}.kpi .k-value{font-size:28px;line-height:1.3;font-weight:600;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.kpi .k-change{font-size:12px;font-weight:500;color:var(--text-2)}.kpi .positive{color:var(--data-positive)}.kpi .negative{color:var(--data-negative)}
+.chart{margin:4px 0 0;display:grid;gap:10px;min-width:0}
+.chart .caption{font-size:12px;color:var(--text-2);margin:0}
+.hbar{display:grid;grid-template-columns:minmax(80px,26%) minmax(0,1fr);column-gap:12px;font-size:12px}
+.hbar .cat{align-self:center;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding-block:8px}
+.hbar .area{position:relative;margin-right:64px;padding-block:8px;display:grid;gap:3px}
+.hbar.neg .area{margin-left:64px}
+.hbar .gl,.hbar .zero{position:absolute;top:0;bottom:0;width:1px;background:var(--grid)}.hbar .zero{background:var(--axis)}
+.hbar .hrow{position:relative;height:12px}
+.hbar .bar{position:absolute;top:0;bottom:0;height:auto;display:block;overflow:visible;border-radius:0 2px 2px 0;min-width:2px}.hbar .bar.below{border-radius:2px 0 0 2px}
+.hbar .val{position:absolute;top:50%;transform:translateY(-50%);font-variant-numeric:tabular-nums;color:var(--text-2);white-space:nowrap;font-size:11.5px}
+.hbar .val.na{font-style:italic}
+.hbar .ticks{grid-column:2;position:relative;height:20px;margin-right:64px;border-top:1px solid var(--axis);color:var(--text-2);font-size:12px;font-weight:500}
+.hbar.neg .ticks{margin-left:64px}
+.hbar .ticks span{position:absolute;top:4px;transform:translateX(-50%);white-space:nowrap}.hbar .ticks span.lo{transform:none}.hbar .ticks span.hi{transform:translateX(-100%)}
+.line{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:8px;font-size:12px}
+.line .yaxis{position:relative;height:180px;min-width:40px;color:var(--text-2);font-weight:500;text-align:right}
+.line .yaxis span{position:absolute;right:0;transform:translateY(-50%);white-space:nowrap}
+.line .plot{position:relative;height:180px;border-bottom:1px solid var(--axis)}
+.line svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.line .grid line{stroke:var(--grid);stroke-width:1px}.line path{fill:none;stroke-width:2px;stroke-linejoin:round;stroke-linecap:round}
+.line .pt{position:absolute;width:12px;height:12px;margin:-6px 0 0 -6px}
+.pt::after{content:"";position:absolute;inset:3px;background:currentColor;border-radius:50%}
+.line .pt.end::after{inset:1px}
+.mk-1::after{border-radius:0!important}.mk-2::after{border-radius:0!important;transform:rotate(45deg) scale(.85)}
+.mk-3::after{border-radius:0!important;clip-path:polygon(50% 0,100% 100%,0 100%)}.mk-4::after{border-radius:0!important;clip-path:polygon(0 0,100% 0,50% 100%)}
+.mk-5::after{border-radius:0!important;clip-path:polygon(35% 0,65% 0,65% 35%,100% 35%,100% 65%,65% 65%,65% 100%,35% 100%,35% 65%,0 65%,0 35%,35% 35%)}
+.legend svg{flex:none;width:22px;height:10px;overflow:visible}
+.line .xaxis{grid-column:2;position:relative;height:18px;color:var(--text-2);font-weight:500}
+.line .xaxis span{position:absolute;top:3px;transform:translateX(-50%);white-space:nowrap}.line .xaxis span.lo{transform:none}.line .xaxis span.hi{transform:translateX(-100%)}
+.donut{display:flex;flex-wrap:wrap;gap:16px;align-items:center}
+.donut svg{width:160px;height:160px;flex:none}.donut circle{fill:none;stroke-width:6}
+.donut .center{font-size:6px;font-weight:600;fill:var(--fg);text-anchor:middle}
+.donut .legend{display:grid;gap:6px;flex:1;min-width:180px;justify-content:start}
+.legend{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 14px;font-size:12px;color:var(--fg)}
+.legend span{display:inline-flex;align-items:center;gap:6px;max-width:28ch}.legend b{font-weight:400;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.legend i{flex:none;width:10px;height:10px;border-radius:2px}.legend.lines i{height:3px;width:14px;border-radius:2px}
+.legend em{font-style:normal;color:var(--text-2);font-variant-numeric:tabular-nums;white-space:nowrap}
+.chart-empty{display:grid;place-items:center;gap:8px;padding:18px;color:var(--text-2);font-size:12px;border:1px dashed var(--grid);border-radius:12px}
+.chart-empty i{display:block;width:56px;height:56px;border-radius:50%;border:8px solid var(--data-neutral)}
+.chart details{font-size:12px}.chart summary{cursor:pointer;color:var(--link);font-weight:600;width:max-content}
+.chart details .adv-table{margin-top:6px}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+/* Phone: the same markup restyled. Task and client rows become cards; step columns become a pip strip. */
+@media (max-width:640px){
+  #app{padding:12px 12px 32px;gap:10px}.card{padding:14px}.pagetabs{margin:12px -14px -14px;padding:0 10px}h1{font-size:18px}.headline{font-size:19px}
+  .hdr{flex-direction:column;align-items:stretch}.hdr .btn{width:100%;padding:8px}
+  .workhead{flex-direction:column;align-items:stretch}.tabs button{flex:1}
+  .buckets{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+  .bucket{flex:0 0 96px;scroll-snap-align:start}.bucket .lbl{white-space:nowrap}
+  .tools{flex-wrap:nowrap}.tools input{flex:1;min-width:0}
+  .table-wrap{border:0;border-radius:0;overflow:visible}.table-wrap thead{display:none}
+  .table-wrap table,.table-wrap tbody,.table-wrap tr,.table-wrap td{display:block}
+  .table-wrap tr{border:1px solid var(--border);border-radius:10px;padding:10px 12px;margin-bottom:8px}
+  .table-wrap td{border:0;padding:0}
+  .table-wrap tr.group{border:0;padding:0;margin:12px 0 6px}
+  .table-wrap tr.group td{background:none;font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.03em}
+  .table-wrap tr.task{display:grid;grid-template-columns:1fr auto;gap:3px 8px;grid-template-areas:"name tier" "step when" "issue issue" "acts acts"}
+  .c-tier{grid-area:tier;justify-self:end}.c-name{grid-area:name}.c-step{grid-area:step;font-weight:700}.c-when{grid-area:when;text-align:right}
+  .c-issue{grid-area:issue;color:var(--muted)}.c-acts{grid-area:acts}.c-acts .row{margin-top:6px;flex-wrap:nowrap}.c-acts .btn{flex:1;padding:8px}
+  .table-wrap tr.client{display:flex;flex-wrap:wrap;align-items:center;column-gap:4px}
+  .table-wrap tr.client::before,.table-wrap tr.client::after{content:"";flex-basis:100%;order:1}.table-wrap tr.client::after{order:3}
+  .c-name{flex:1 1 0;min-width:0}.c-chip{margin-left:auto}.table-wrap td.c-status,.table-wrap td.c-due.muted,.table-wrap td.c-tasks.muted{display:none}
+  .c-due,.c-tasks{order:2;font-size:12.5px;color:var(--muted);margin-top:2px}.c-due::before{content:"Due "}.c-tasks::before{content:"· "}.table-wrap td.c-due.muted+td.c-tasks::before{content:none}.c-tasks::after{content:" tasks"}
+  .pip{order:4;flex:1 1 0;min-width:0;margin-top:8px}
+  .pip span{display:block;height:6px;border-radius:3px;font-size:0;background:var(--border)}
+  .pip .cell-ok{background:var(--accent)}.pip .cell-bad{background:var(--err)}.pip .cell-n{background:var(--ready)}
+  .table-wrap tr.open-row{background:var(--wash);border-radius:10px 10px 0 0;margin-bottom:0}.table-wrap tr.open-row td{background:none}
+  .table-wrap tr.detail{border-top:0;border-radius:0 0 10px 10px;padding:10px;background:var(--soft)}.table-wrap tr.detail td{padding:0}
+  .steps li{flex-wrap:wrap}.steps .task-actions{width:100%}.steps .task-actions .btn{flex:1 1 150px;min-height:44px}
+}
+</style>
+<div id="app"><div class="state"><b>Opening the close dashboard…</b></div></div>
+<script>
+/* Every figure is fetched through Intuit Accountant Suite on open: firm_list_closes once, then
+   firm_check_closes in batches. The config pins ids, the period rule and layout only.
+   A config with "kind": "snapshot" (built only on request) shows its embedded figures instead. */
+const BATCH = 8;
+const IN_FLIGHT = 2;
+/* A page may hold 64 watches: the first load checks 30 batches, the rest wait for a click, and no
+   watch (list, batch or retry) is opened past MAX_WATCHES. */
+const MAX_BATCHES = 30;
+const MAX_WATCHES = 60;
+const STALE_MS = 15 * 60 * 1000;
+const FIGURE_KEYS = ['clients', 'rows', 'totals', 'values', 'checks', 'counts', 'snapshot'];
+const STEP_KEYS = ['links', 'feed', 'recon', 'review', 'final', 'lock'];
+const DEFAULT_OFFSETS = { feed: 10, recon: 13, review: 17, final: 19, lock: 20 };
+const STEP_LABEL = { links: 'Bank links', feed: 'Bank feed', recon: 'Reconcile', review: 'Uncategorized', final: 'Final review', lock: 'Books closed' };
+const BUCKETS = [['today', 'Today'], ['tomorrow', 'Tomorrow'], ['week', 'This week'], ['month', 'This month'], ['later', 'Later']];
+const TIER_ORDER = { urgent: 0, due: 1, watch: 2 };
+const STATE_LABEL = { closed: 'Closed', ready: 'Ready to close', work: 'In progress', blocked: 'Blocked', unknown: "Can't read", loading: 'Checking', unchecked: 'Not checked' };
+
+const isObj = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
+function el(tag, cls, text) {
+  const node = document.createElement(tag);
+  if (cls) node.className = cls;
+  if (text !== undefined && text !== null) node.textContent = String(text);
+  return node;
+}
+function append(parent, ...kids) { for (const k of kids) if (k) parent.append(k); return parent; }
+/* QuickBooks mark (shared/brand/quickbooks.ts), inline so the page needs no remote asset. */
+function qbMark() {
+  const n = el('span', 'qbmark');
+  n.innerHTML = '<svg width="32" height="32" viewBox="0 0 32 32" fill="none" aria-hidden="true" focusable="false">'
+    + '<path d="M16 32C24.8366 32 32 24.8366 32 16C32 7.16343 24.8366 0 16 0C7.16343 0 0 7.16343 0 16C0 24.8366 7.16343 32 16 32Z" fill="#2CA01C"/>'
+    + '<path d="M10.6646 9.77771C7.22755 9.77771 4.44446 12.7432 4.44446 16.3971C4.44446 20.0548 7.22755 23.0165 10.6646 23.0165C10.9596 23.0165 11.2582 23.0165 11.5532 23.0165V20.5579H10.6646C8.50712 20.5579 6.75481 18.6931 6.75481 16.3971C6.75481 14.1011 8.50712 12.2363 10.6646 12.2363H12.8008C12.8008 12.2363 12.8008 24.8548 12.8008 25.0969C12.8008 26.4548 13.8351 27.5555 15.1111 27.5555V9.77771C15.1111 9.77771 12.719 9.77771 10.6646 9.77771Z" fill="#fff"/>'
+    + '<path d="M22.2243 23.1112C25.6614 23.1112 28.4445 20.294 28.4445 16.8228C28.4445 13.348 25.6614 10.5343 22.2243 10.5343C21.9293 10.5343 21.6308 10.5343 21.3358 10.5343V12.87H22.2243C24.3819 12.87 26.1342 14.6416 26.1342 16.8228C26.1342 19.0039 24.3819 20.7755 22.2243 20.7755H20.0882C20.0882 20.7755 20.0882 8.78796 20.0882 8.55799C20.0882 7.26796 19.0539 6.22229 17.7778 6.22229V23.1112C17.7778 23.1112 20.1699 23.1112 22.2243 23.1112Z" fill="#fff"/></svg>';
+  return n;
+}
+/** Why a client's checks could not be read: the user turned the client off (labsConsentOff), or the QuickBooks role. */
+function noAccessText(row) {
+  return row.access_denied === 'labsConsentOff'
+    ? 'Turned off for this client in Intuit Accountant Suite Consent'
+    : 'Your QuickBooks role in this client cannot read these checks';
+}
+
+function stateBox(kind, title, lines = [], code) {
+  const box = el('div', `state ${kind}`);
+  box.append(el('b', null, title));
+  for (const line of lines) if (line) box.append(el('p', null, line));
+  if (code) box.append(el('p', 'code', code));
+  return box;
+}
+
+/* ---------- Dates: company-local YYYY-MM-DD strings, never the viewer's clock. ---------- */
+const pad = (n) => String(n).padStart(2, '0');
+function addDays(iso, n) {
+  const d = new Date(`${iso}T00:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + n);
+  return d.toISOString().slice(0, 10);
+}
+function daysBetween(a, b) { return Math.round((Date.parse(`${b}T00:00:00Z`) - Date.parse(`${a}T00:00:00Z`)) / 86400000); }
+function monthEnd(period) {
+  const [y, m] = period.split('-').map(Number);
+  return `${period}-${pad(new Date(Date.UTC(y, m, 0)).getUTCDate())}`;
+}
+function prevPeriod(period, back = 1) {
+  const [y, m] = period.split('-').map(Number);
+  const d = new Date(Date.UTC(y, m - 1 - back, 1));
+  return `${d.getUTCFullYear()}-${pad(d.getUTCMonth() + 1)}`;
+}
+const fmtDate = (iso) => (iso ? new Date(`${iso}T00:00:00Z`).toLocaleDateString(undefined, { month: 'short', day: 'numeric', timeZone: 'UTC' }) : '');
+const monthName = (period) => new Date(`${period}-01T00:00:00Z`).toLocaleDateString(undefined, { month: 'long', year: 'numeric', timeZone: 'UTC' });
+
+/* ---------- Tool results ---------- */
+function payloadOf(result) {
+  if (!isObj(result)) return null;
+  if (isObj(result.payload)) return result.payload;
+  if (typeof result.payload === 'string') { try { return JSON.parse(result.payload); } catch { return null; } }
+  if (isObj(result.structuredContent)) return result.structuredContent;
+  return null;
+}
+function failureOf(result) {
+  if (!isObj(result)) return { code: 'unexpected_result' };
+  const p = payloadOf(result);
+  if (result.isError === true) {
+    const inner = isObj(p) && isObj(p.error) ? p.error : isObj(result.structuredContent) && isObj(result.structuredContent.error) ? result.structuredContent.error : {};
+    return { code: 'tool_error', inner: typeof inner.code === 'string' ? inner.code : 'unknown', message: inner.message, next: inner.next_action, reason: isObj(inner.details) ? inner.details.reason : undefined };
+  }
+  if (isObj(p) && typeof p.access_denied === 'string') return { code: 'access_denied', reason: p.access_denied, message: p.summary };
+  if (isObj(p) && typeof p.setup_step === 'string') return { code: 'setup_step', message: p.summary, next: p.next_action };
+  return null;
+}
+/* A watch delivers a tool failure as an error event `{code: 'tool_error', result}`: read its inner error. */
+function normalize(error) {
+  const e = isObj(error) ? error : { message: String(error || '') };
+  if (e.code !== 'tool_error' || typeof e.inner === 'string') return e;
+  return failureOf(isObj(e.result) ? { ...e.result, isError: true } : { isError: true }) || e;
+}
+function describe(error, company) {
+  const e = normalize(error);
+  const code = typeof e.code === 'string' && e.code ? e.code : 'unknown';
+  const name = company || 'your firm';
+  switch (code) {
+    case 'mcp_unavailable': case 'not_granted': case 'capability_disabled': case 'capability_removed':
+      return { code, title: 'This view cannot call connectors', lines: ['The dashboard needs Intuit Accountant Suite under Settings > Connectors and artifact connectors turned on in Settings > Capabilities.'] };
+    case 'server_not_connected': case 'needs_reauth':
+      return { code, title: 'Intuit Accountant Suite is not connected for this viewer', lines: ['Add or reconnect Intuit Accountant Suite, then reload.'] };
+    case 'selection_required':
+      return { code, title: 'More than one Intuit Accountant Suite connector is available', lines: ['Choose one in the prompt, then reload.'] };
+    case 'not_in_manifest':
+      return { code, title: 'Intuit Accountant Suite is turned off for this page', lines: ["Turn it on below or in this Artifact's Permissions menu, then Try again."] };
+    case 'blocked_by_policy': case 'approval_required':
+      return { code, title: "Your organization's policy blocks this dashboard", lines: [e.message] };
+    case 'setup_step':
+      return { code, title: 'Choose your firm in Intuit Accountant Suite first', lines: [e.message, e.next ? `Next step: ${e.next}` : ''] };
+    case 'upstream_error':
+      return { code, title: 'Intuit Accountant Suite is not allowed for this page yet', lines: ['Allow it below, or in this Artifact\'s Permissions menu, then try again.', e.message] };
+    case 'realm_mismatch':
+      return { code, title: `This dashboard is for ${name}`, lines: ['Intuit Accountant Suite answered for a different company. This page shows only the company it was built for.'] };
+    case 'tool_error':
+      if (e.inner === 'unsupported') return { code: `tool_error / ${e.inner}`, title: `This dashboard is for ${name}`, lines: ['Your Intuit Accountant Suite connection cannot read this company as an accounting firm or one of its clients.', e.message] };
+      if (e.inner === 'permission' || e.inner === 'delegation') return { code: `tool_error / ${e.inner}`, title: `Your Intuit Accountant Suite connection does not include ${name}`, lines: [e.message] };
+      return { code: `tool_error / ${e.inner}`, title: 'Intuit Accountant Suite could not load the dashboard', lines: [e.message, e.next ? `Next step: ${e.next}` : ''] };
+    case 'access_denied':
+      return { code: `access_denied / ${e.reason}`, title: `QuickBooks does not let you see this in ${name}`, lines: [e.message] };
+    default:
+      return { code, title: 'Intuit Accountant Suite did not answer', lines: [e.message, 'Use Refresh to try again.'] };
+  }
+}
+
+/* ---------- Validation ---------- */
+const isoDate = (value) => typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value)
+  && !Number.isNaN(Date.parse(`${value}T00:00:00Z`))
+  && new Date(`${value}T00:00:00Z`).toISOString().slice(0, 10) === value;
+const utcTimestamp = (value) => typeof value === 'string' && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?Z$/.test(value)
+  && !Number.isNaN(Date.parse(value));
+const nonnegativeInt = (value) => Number.isInteger(value) && value >= 0;
+const optionalString = (value) => value === undefined || typeof value === 'string';
+const optionalDateText = (value) => value === undefined || (typeof value === 'string' && isoDate(value.slice(0, 10)));
+function validOpenChecks(row) {
+  const links = row.bank_links;
+  const recon = row.reconcile;
+  const uncategorized = row.uncategorized;
+  return isObj(links) && Array.isArray(links.broken)
+    && links.broken.every((item) => isObj(item) && typeof item.account === 'string'
+      && optionalString(item.institution) && optionalDateText(item.last_updated))
+    && nonnegativeInt(links.pending_now) && nonnegativeInt(links.unread_accounts)
+    && isObj(recon) && Array.isArray(recon.open)
+    && recon.open.every((item) => isObj(item) && typeof item.account === 'string' && isoDate(item.reconciled_through))
+    && Array.isArray(recon.never_reconciled)
+    && recon.never_reconciled.every((account) => typeof account === 'string')
+    && isObj(uncategorized) && nonnegativeInt(uncategorized.in_period) && nonnegativeInt(uncategorized.before_period)
+    && typeof uncategorized.lower_bound === 'boolean' && typeof uncategorized.no_accounts === 'boolean';
+}
+/* One firm_check_closes row as returned; an ok row must carry readable checks. */
+function validRow(row) {
+  return isObj(row) && typeof row.realm_id === 'string' && ['ok', 'no_access', 'error', 'pending'].includes(row.state)
+    && (row.state !== 'ok' || (typeof row.closed === 'boolean' && typeof row.checked_at === 'string' && utcTimestamp(row.checked_at)
+      && (row.books_closed_through === null || row.books_closed_through === undefined || isoDate(row.books_closed_through))
+      && (row.closed || validOpenChecks(row))));
+}
+const validList = (p) => isObj(p) && isObj(p.company) && typeof p.company.name === 'string' && isoDate(p.server_date)
+  && /^\d{4}-(0[1-9]|1[0-2])$/.test(p.period) && Array.isArray(p.clients) && Number.isInteger(p.total)
+  && p.clients.every((c) => isObj(c) && typeof c.realm_id === 'string' && c.realm_id && typeof c.name === 'string')
+  && new Set(p.clients.map((c) => c.realm_id)).size === p.clients.length;
+/* A snapshot holds the firm's whole list and at most one finished (or "unchecked") row per listed client. */
+function readSnapshot(s, realmId) {
+  if (!isObj(s) || !utcTimestamp(s.captured_at) || !validList(s.list) || !Array.isArray(s.rows)) return null;
+  if (s.list.company.realm_id !== realmId || s.list.clients.length !== s.list.total) return null;
+  const ids = new Set(s.list.clients.map((c) => c.realm_id));
+  const seen = new Set();
+  for (const r of s.rows) {
+    const ok = isObj(r) && (r.state === 'unchecked' ? typeof r.realm_id === 'string' : validRow(r) && r.state !== 'pending');
+    if (!ok || !ids.has(r.realm_id) || seen.has(r.realm_id)) return null;
+    seen.add(r.realm_id);
+  }
+  return s;
+}
+/* readConfig leaves the advisory key out of this check: it is /advisory's text, not QuickBooks figures. */
+function holdsFigures(v) {
+  if (Array.isArray(v)) return v.some(holdsFigures);
+  return isObj(v) && (FIGURE_KEYS.some((k) => k in v) || Object.values(v).some(holdsFigures));
+}
+function readConfig() {
+  const node = document.getElementById('claudebooks-data');
+  let cfg;
+  try { cfg = JSON.parse(node ? node.textContent : ''); } catch { return { error: 'config_unreadable' }; }
+  if (!isObj(cfg)) return { error: 'config_invalid', detail: 'not an object' };
+  const snap = cfg.kind === 'snapshot';
+  if (cfg.kind !== undefined && !snap) return { error: 'config_invalid', detail: '"kind" must be "snapshot" or left out' };
+  if (!snap && (typeof cfg.server !== 'string' || !cfg.server)) return { error: 'config_invalid', detail: '"server" must name the Intuit Accountant Suite connector' };
+  if (typeof cfg.realm_id !== 'string' || !cfg.realm_id) return { error: 'config_invalid', detail: '"realm_id" must be the firm the page was built for' };
+  const { advisory: _advisory, ...layout } = cfg;
+  if (snap) delete layout.snapshot;
+  if (holdsFigures(layout)) return { error: 'config_invalid', detail: snap ? 'figures belong in "snapshot" only' : 'a live dashboard must not embed figures' };
+  const snapshot = snap ? readSnapshot(cfg.snapshot, cfg.realm_id) : null;
+  if (snap && !snapshot) return { error: 'snapshot_invalid', detail: 'The embedded list or rows are missing, incomplete, duplicated or for another company.' };
+  if (cfg.period !== undefined && cfg.period !== 'current' && !/^\d{4}-(0[1-9]|1[0-2])$/.test(cfg.period)) return { error: 'config_invalid', detail: '"period" must be "current" or YYYY-MM' };
+  const offsets = { ...DEFAULT_OFFSETS };
+  for (const [k, v] of Object.entries(isObj(cfg.offsets) ? cfg.offsets : {})) {
+    if (!(k in offsets) || !Number.isInteger(v) || v < 0 || v > 60) return { error: 'config_invalid', detail: `offsets.${k} must be a whole number of days from 0 to 60` };
+    offsets[k] = v;
+  }
+  const hidden = Array.isArray(cfg.hide_steps) ? cfg.hide_steps.filter((s) => STEP_KEYS.includes(s)) : [];
+  const threshold = Number.isInteger(cfg.uncategorized_threshold) && cfg.uncategorized_threshold >= 0 ? cfg.uncategorized_threshold : 0;
+  return { cfg: { ...cfg, offsets, hidden, threshold }, snapshot };
+}
+/* The Advisory tab shows what /advisory wrote, as written. A bad value breaks only that tab. */
+const strings = (value) => Array.isArray(value) && value.every((s) => typeof s === 'string');
+const filled = (v) => typeof v === 'string' && v !== '';
+/* Charts (QuickBooks Data Visualization Framework): bar and line take up to 6 series; a donut
+   takes one series of up to 13 slices, one per palette color, none negative. */
+const CHART_TYPES = ['bar', 'line', 'donut'];
+const CHART_FORMATS = ['currency', 'percent', 'number'];
+const KPI_TONES = ['positive', 'negative', 'neutral'];
+const PALETTE = 13;
+function validChart(c) {
+  if (!isObj(c) || !CHART_TYPES.includes(c.type)) return false;
+  if (c.format != null && !CHART_FORMATS.includes(c.format)) return false;
+  if (c.currency != null && !(typeof c.currency === 'string' && /^[A-Z]{3}$/.test(c.currency))) return false;
+  if (c.caption != null && !filled(c.caption)) return false;
+  const cats = c.categories;
+  if (!Array.isArray(cats) || cats.length === 0 || cats.length > 24 || !cats.every(filled)) return false;
+  if (!Array.isArray(c.series) || c.series.length === 0) return false;
+  if (c.type === 'donut' ? c.series.length !== 1 || cats.length > PALETTE : c.series.length > 6) return false;
+  return c.series.every((x) => isObj(x) && filled(x.name) && Array.isArray(x.values) && x.values.length === cats.length
+    && x.values.every((v) => v === null || (typeof v === 'number' && Number.isFinite(v) && (c.type !== 'donut' || v >= 0))));
+}
+const validKpis = (k) => Array.isArray(k) && k.length > 0 && k.length <= 6 && k.every((t) => isObj(t) && filled(t.label)
+  && filled(t.value) && (t.change == null || filled(t.change)) && (t.tone == null || KPI_TONES.includes(t.tone)));
+function readAdvisory(value) {
+  if (value === undefined || value === null) return { advisory: null };
+  /* null counts as left out; anything given must have content. */
+  const validSection = (s) => isObj(s) && typeof s.heading === 'string' && s.heading !== ''
+    && (s.text != null || s.items != null || s.table != null || s.kpis != null || s.chart != null)
+    && (s.text == null || (typeof s.text === 'string' && s.text !== ''))
+    && (s.items == null || (strings(s.items) && s.items.length > 0))
+    && (s.kpis == null || validKpis(s.kpis))
+    && (s.chart == null || validChart(s.chart))
+    && (s.table == null || (isObj(s.table) && strings(s.table.columns) && s.table.columns.length > 0
+      && Array.isArray(s.table.rows) && s.table.rows.length > 0
+      && s.table.rows.every((r) => strings(r) && r.length === s.table.columns.length)));
+  if (!isObj(value) || typeof value.title !== 'string' || !value.title || !utcTimestamp(value.updated_at)
+    || !Array.isArray(value.sections) || value.sections.length === 0 || !value.sections.every(validSection)) {
+    return { error: 'advisory_invalid' };
+  }
+  return { advisory: value };
+}
+
+/* ---------- Advisory charts ---------- */
+const SVG_NS = 'http://www.w3.org/2000/svg';
+function svg(tag, attrs = {}) {
+  const node = document.createElementNS(SVG_NS, tag);
+  for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, String(v));
+  return node;
+}
+const seriesColor = (i) => `var(--data-${(i % PALETTE) + 1})`;
+/* Line series differ by dash and point shape as well as color (at most 6 series). */
+const DASHES = ['', '6 3', '2 3', '8 3 2 3', '1 3', '10 4'];
+const seriesDash = (i) => DASHES[i % DASHES.length];
+function fmtFigure(v, c, compact = false) {
+  if (v === null || v === undefined) return 'not available';
+  if (c.format === 'percent') return `${new Intl.NumberFormat(undefined, { maximumFractionDigits: 1 }).format(v)}%`;
+  const opts = compact ? { notation: 'compact', maximumFractionDigits: 1 } : { maximumFractionDigits: 2 };
+  if (c.format === 'currency' && c.currency) {
+    try { return new Intl.NumberFormat(undefined, { style: 'currency', currency: c.currency, ...opts }).format(v); } catch { /* an unknown code shows the number */ }
+  }
+  return new Intl.NumberFormat(undefined, opts).format(v);
+}
+/* A scale from 0 (or the lowest value below it) to the highest, in 4 even steps. */
+function niceScale(values) {
+  const lo = Math.min(0, ...values);
+  const hi = Math.max(0, ...values);
+  const raw = (hi - lo) / 4 || 1;
+  const mag = 10 ** Math.floor(Math.log10(raw));
+  const step = [1, 2, 2.5, 5, 10].map((m) => m * mag).find((x) => x >= raw);
+  const min = Math.floor(lo / step) * step;
+  const max = Math.max(Math.ceil(hi / step) * step, min + step);
+  const ticks = [];
+  for (let v = min; v <= max + step / 2; v += step) ticks.push(Math.round(v / step) * step);
+  return { min, max, ticks };
+}
+function legend(names, kind) {
+  const box = el('div', `legend${kind === 'line' ? ' lines' : ''}`);
+  names.forEach((name, i) => {
+    let swatch;
+    if (kind === 'line') {
+      // The series' own dash and point shape, so the key reads without color.
+      swatch = svg('svg', { viewBox: '0 0 22 10', 'aria-hidden': 'true' });
+      swatch.append(svg('line', { x1: 0, x2: 22, y1: 5, y2: 5, stroke: seriesColor(i), 'stroke-width': 2, 'stroke-dasharray': seriesDash(i) }));
+      const mark = el('span', `pt mk-${i % 6}`);
+      Object.assign(mark.style, { position: 'relative', display: 'inline-block', width: '10px', height: '10px', margin: '0 0 0 -16px', color: seriesColor(i) });
+      swatch = append(el('span'), swatch, mark);
+      swatch.style.display = 'inline-flex';
+      swatch.style.alignItems = 'center';
+    } else {
+      swatch = el('i');
+      swatch.style.background = seriesColor(i);
+    }
+    const item = append(el('span'), swatch, el('b', null, name));
+    item.title = name;
+    box.append(item);
+  });
+  return box;
+}
+function dataTable(c) {
+  const donut = c.type === 'donut';
+  const total = donut ? c.series[0].values.reduce((a, v) => a + (v || 0), 0) : 0;
+  const cols = ['', ...c.series.map((x) => x.name), ...(donut ? ['Share'] : [])];
+  const body = append(el('tbody'), ...c.categories.map((cat, i) => append(el('tr'), el('td', null, cat),
+    ...c.series.map((x) => el('td', null, fmtFigure(x.values[i], c))),
+    donut ? el('td', null, total > 0 && c.series[0].values[i] !== null ? `${new Intl.NumberFormat(undefined, { maximumFractionDigits: 1 }).format((c.series[0].values[i] / total) * 100)}%` : 'not available') : null)));
+  const table = append(el('table'), append(el('thead'), append(el('tr'), ...cols.map((h) => el('th', null, h)))), body);
+  return append(el('details'), el('summary', null, 'Show data'), append(el('div', 'adv-table'), table));
+}
+function barChart(c) {
+  const all = c.series.flatMap((x) => x.values).filter((v) => v !== null);
+  const { min, max, ticks } = niceScale(all);
+  const box = el('div', `hbar${min < 0 ? ' neg' : ''}`);
+  const pos = (v) => ((v - min) / (max - min)) * 100;
+  const zeroAt = pos(0);
+  c.categories.forEach((cat, i) => {
+    const label = el('span', 'cat', cat);
+    label.title = cat;
+    // One plot area per client; gridlines and the zero line run through every area, so they read as one.
+    const area = el('div', 'area');
+    for (const t of ticks) {
+      const g = el('span', t === 0 ? 'zero' : 'gl');
+      g.style.left = `${pos(t)}%`;
+      area.append(g);
+    }
+    if (!ticks.includes(0)) { const z = el('span', 'zero'); z.style.left = `${zeroAt}%`; area.append(z); }
+    c.series.forEach((x, j) => {
+      const row = el('div', 'hrow');
+      const v = x.values[i];
+      const val = el('span', `val${v === null ? ' na' : ''}`, fmtFigure(v, c, true));
+      if (v === null) {
+        val.style.left = `calc(${zeroAt}% + 6px)`;
+      } else {
+        const bar = el('span', `bar${v < 0 ? ' below' : ''}`);
+        bar.style.left = `${Math.min(zeroAt, pos(v))}%`;
+        bar.style.width = `${Math.abs(pos(v) - zeroAt)}%`;
+        bar.style.background = seriesColor(j);
+        bar.title = `${cat} · ${x.name}: ${fmtFigure(v, c)}`;
+        row.append(bar);
+        // The value sits at the end of its bar: right of a bar above 0, left of one below.
+        if (v < 0) val.style.right = `calc(${100 - pos(v)}% + 6px)`;
+        else val.style.left = `calc(${pos(v)}% + 6px)`;
+      }
+      row.append(val);
+      area.append(row);
+    });
+    append(box, label, area);
+  });
+  const axis = el('div', 'ticks');
+  ticks.forEach((t, k) => {
+    const span = el('span', k === 0 ? 'lo' : k === ticks.length - 1 ? 'hi' : null, fmtFigure(t, c, true));
+    span.style.left = `${pos(t)}%`;
+    axis.append(span);
+  });
+  box.append(axis);
+  return box;
+}
+function lineChart(c) {
+  const all = c.series.flatMap((x) => x.values).filter((v) => v !== null);
+  const { min, max, ticks } = niceScale(all);
+  const n = c.categories.length;
+  const xAt = (i) => (n === 1 ? 50 : (i / (n - 1)) * 100);
+  const yAt = (v) => 100 - ((v - min) / (max - min)) * 100;
+  const yaxis = el('div', 'yaxis');
+  const plot = el('div', 'plot');
+  const art = svg('svg', { viewBox: '0 0 100 100', preserveAspectRatio: 'none', 'aria-hidden': 'true' });
+  const grid = svg('g', { class: 'grid' });
+  for (const t of ticks) {
+    const span = el('span', null, fmtFigure(t, c, true));
+    span.style.top = `${yAt(t)}%`;
+    yaxis.append(span);
+    grid.append(svg('line', { x1: 0, x2: 100, y1: yAt(t), y2: yAt(t), 'vector-effect': 'non-scaling-stroke' }));
+  }
+  art.append(grid);
+  c.series.forEach((x, j) => {
+    let d = '';
+    let pen = false;
+    x.values.forEach((v, i) => {
+      if (v === null) { pen = false; return; }
+      d += `${pen ? 'L' : 'M'}${xAt(i)} ${yAt(v)} `;
+      pen = true;
+    });
+    art.append(svg('path', { d: d.trim(), stroke: seriesColor(j), 'stroke-dasharray': seriesDash(j), 'vector-effect': 'non-scaling-stroke' }));
+    const last = x.values.findLastIndex((v) => v !== null);
+    x.values.forEach((v, i) => {
+      if (v === null) return;
+      // Every point is drawn, so one between two missing values still shows.
+      const pt = el('span', `pt mk-${j % 6}${i === last ? ' end' : ''}`);
+      Object.assign(pt.style, { left: `${xAt(i)}%`, top: `${yAt(v)}%`, color: seriesColor(j) });
+      pt.title = `${c.categories[i]} · ${x.name}: ${fmtFigure(v, c)}`;
+      plot.append(pt);
+    });
+  });
+  plot.prepend(art);
+  const xaxis = el('div', 'xaxis');
+  const shown = n <= 6 ? c.categories.map((_, i) => i) : [...new Set([0, Math.floor((n - 1) / 2), n - 1])];
+  for (const i of shown) {
+    const span = el('span', n > 1 && i === 0 ? 'lo' : n > 1 && i === n - 1 ? 'hi' : null, c.categories[i]);
+    span.style.left = `${xAt(i)}%`;
+    xaxis.append(span);
+  }
+  return append(el('div', 'line'), yaxis, plot, xaxis);
+}
+function donutChart(c) {
+  const values = c.series[0].values;
+  const total = values.reduce((a, v) => a + (v || 0), 0);
+  const art = svg('svg', { viewBox: '0 0 42 42', 'aria-hidden': 'true' });
+  const r = 100 / (2 * Math.PI);
+  art.append(svg('circle', { cx: 21, cy: 21, r, stroke: 'var(--data-neutral)' }));
+  const gap = values.filter((v) => v > 0).length > 1 ? 0.6 : 0;
+  let at = 0;
+  const items = el('div', 'legend');
+  values.forEach((v, i) => {
+    const share = total > 0 && v ? (v / total) * 100 : 0;
+    if (share > 0) {
+      const arc = svg('circle', { cx: 21, cy: 21, r, stroke: seriesColor(i), 'stroke-dasharray': `${Math.max(share - gap, 0.1)} ${100 - Math.max(share - gap, 0.1)}`, 'stroke-dashoffset': 25 - at });
+      arc.append(Object.assign(svg('title'), { textContent: `${c.categories[i]}: ${fmtFigure(v, c)}` }));
+      art.append(arc);
+      at += share;
+    }
+    const shareText = v === null || v === undefined || total <= 0 ? 'share not available' : `${new Intl.NumberFormat(undefined, { maximumFractionDigits: 1 }).format(share)}%`;
+    const item = append(el('span'), el('i'), el('b', null, c.categories[i]), el('em', null, `${fmtFigure(v, c, true)} · ${shareText}`));
+    item.firstChild.style.background = seriesColor(i);
+    item.title = c.categories[i];
+    items.append(item);
+  });
+  art.append(Object.assign(svg('text', { x: 21, y: 23, class: 'center' }), { textContent: fmtFigure(total, c, true) }));
+  return append(el('div', 'donut'), art, items);
+}
+function chartView(c, heading) {
+  const fig = el('figure', 'chart');
+  const values = c.series.flatMap((x) => x.values);
+  const empty = values.every((v) => v === null) || (c.type === 'donut' && !values.some((v) => v > 0));
+  if (empty) {
+    fig.append(append(el('div', 'chart-empty'), el('i'), el('span', null, 'Chart appears once data is available')));
+    return fig;
+  }
+  const body = c.type === 'bar' ? barChart(c) : c.type === 'line' ? lineChart(c) : donutChart(c);
+  body.setAttribute('role', 'img');
+  body.setAttribute('aria-label', `${heading}: ${c.type === 'donut' ? 'donut' : c.type} chart. Show data lists every value.`);
+  fig.append(body);
+  if (c.type !== 'donut' && c.series.length > 1) fig.append(legend(c.series.map((x) => x.name), c.type));
+  if (c.caption) fig.append(el('p', 'caption', c.caption));
+  fig.append(dataTable(c));
+  return fig;
+}
+function kpiTiles(kpis) {
+  return append(el('div', 'kpis'), ...kpis.map((k) => append(el('div', 'kpi'), el('span', 'k-label', k.label),
+    el('span', 'k-value', k.value), k.change ? el('span', `k-change${k.tone && k.tone !== 'neutral' ? ` ${k.tone}` : ''}`, k.change) : null)));
+}
+
+/* ---------- Derivations ---------- */
+function clientState(row, current, threshold = 0) {
+  if (!row || row.state === 'pending' || row.state === undefined) return 'loading';
+  if (row.state === 'unchecked') return 'unchecked';
+  if (row.state !== 'ok') return 'unknown';
+  if (row.closed) return 'closed';
+  if (current && row.bank_links && row.bank_links.broken.length > 0) return 'blocked';
+  return openSteps(row, current, threshold).length > 0 ? 'work' : 'ready';
+}
+function openSteps(row, current, threshold = 0) {
+  const out = [];
+  if (row.state !== 'ok' || row.closed) return out;
+  const l = row.bank_links || { broken: [], pending_now: 0, unread_accounts: 0 };
+  if (current && l.broken.length > 0) out.push('links');
+  if (current && (l.pending_now > 0 || l.unread_accounts > 0)) out.push('feed');
+  // A never-reconciled account may have no activity, but only a reconciliation can show that.
+  if (row.reconcile && row.reconcile.open.length + row.reconcile.never_reconciled.length > 0) out.push('recon');
+  const u = row.uncategorized;
+  // A lower bound above 0 cannot prove the count is within the threshold.
+  if (u && (u.in_period + u.before_period > threshold || (u.lower_bound && u.in_period + u.before_period > 0))) out.push('review');
+  return out;
+}
+function stepText(key, row, period) {
+  const end = fmtDate(monthEnd(period));
+  if (key === 'links') return row.bank_links.broken.map((b) => `${b.account}${b.institution ? ` (${b.institution})` : ''} needs reconnecting${b.last_updated ? ` · last updated ${fmtDate(b.last_updated.slice(0, 10))}` : ''}`).join('; ');
+  if (key === 'feed') return `${row.bank_links.pending_now} waiting in the bank feed now${row.bank_links.unread_accounts ? ` · ${row.bank_links.unread_accounts} feed(s) not read` : ''}`;
+  if (key === 'recon') {
+    const { open, never_reconciled: never } = row.reconcile;
+    const parts = [];
+    if (open.length) parts.push(`${open.length} account${open.length === 1 ? '' : 's'} not reconciled through ${end} · oldest through ${fmtDate(open.map((o) => o.reconciled_through).sort()[0])}`);
+    if (never.length) parts.push(`${never.length} never reconciled (${never.slice(0, 3).join(', ')}${never.length > 3 ? ` +${never.length - 3} more` : ''})`);
+    return parts.join(' · ');
+  }
+  if (key === 'review') {
+    const u = row.uncategorized;
+    return `${u.in_period}${u.lower_bound ? '+' : ''} uncategorized in ${monthName(period)}${u.before_period ? ` · ${u.before_period} older` : ''}`;
+  }
+  if (key === 'final') return "Review the P&L, balance sheet and aging";
+  return 'Nothing open · review and set the closing date';
+}
+/* The firm's open email questions to a client (firm_check_closes client_questions), or null. */
+function clientQuestions(row) {
+  const q = row && row.state === 'ok' ? row.client_questions : null;
+  if (!isObj(q) || !nonnegativeInt(q.waiting) || !nonnegativeInt(q.replied) || !nonnegativeInt(q.overdue)) return null;
+  if (q.waiting + q.replied === 0) return null;
+  const parts = [];
+  if (q.replied) parts.push(`${q.replied} replied`);
+  if (q.waiting) parts.push(`${q.waiting} waiting${q.overdue ? ` (${q.overdue} overdue)` : ''}`);
+  return { ...q, text: `Client questions: ${parts.join(' · ')}` };
+}
+function promptFor(task, period, firm) {
+  const c = task.client;
+  const id = `(company ${task.realmId})`;
+  const month = monthName(period);
+  const base = {
+    links: `For ${c} ${id}, check the bank connections that need reconnecting and tell me how to fix them.`,
+    feed: `Categorize and match ${c}'s bank feed ${id}. Show me anything you're unsure of before posting.`,
+    recon: `Reconcile ${c}'s bank and card accounts that are not reconciled through ${fmtDate(monthEnd(period))}, including any never reconciled ${id}. Ask me before posting any adjustment.`,
+    review: `Review ${c}'s uncategorized transactions for ${month} ${id} and propose categories. Ask me before posting.`,
+    final: `Run ${c}'s ${month} P&L and balance sheet vs the prior month ${id} and explain the biggest changes.`,
+    lock: `Summarize ${c}'s ${month} close ${id} so I can review it before I close the books.`,
+    data: `Check close status for ${c} ${id} in ${firm.name}; Intuit Accountant Suite could not read it on the dashboard.`,
+    replies: `Show me what ${c} replied to our open questions ${id}, match each answer to its question, and propose the next step for each. Ask me before posting or sending anything.`,
+  }[task.step];
+  // In one client, company is that client; firm_realm_id names its firm.
+  const firmRealm = firm.is_firm ? firm.realm_id : firm.firm_realm_id;
+  return `First call company_select with realm_id "${task.realmId}"${firmRealm ? `, firm_realm_id "${firmRealm}"` : ''}, and scope "conversation". If its result's scope is "all", tell me my default company changed. ${base}`;
+}
+function bucketOf(due, today) {
+  if (!due) return 'later';
+  const d = daysBetween(today, due);
+  if (d <= 0) return 'today';
+  if (d === 1) return 'tomorrow';
+  if (d <= 7) return 'week';
+  if (d <= 31) return 'month';
+  return 'later';
+}
+function whenText(due, today) {
+  if (!due) return { text: 'No date', late: false };
+  const d = daysBetween(today, due);
+  if (d < 0) return { text: `Overdue ${-d} day${d === -1 ? '' : 's'}`, late: true };
+  if (d === 0) return { text: 'Due today', late: true };
+  if (d === 1) return { text: 'Due tomorrow', late: false };
+  return { text: `Due ${fmtDate(due)}`, late: false };
+}
+
+/* ---------- Page ---------- */
+async function boot() {
+  const app = document.getElementById('app');
+  const read = readConfig();
+  if (read.error) { app.replaceChildren(stateBox('error', 'This dashboard cannot load its configuration', [read.detail, 'Ask Claude to rebuild it.'], read.error)); return; }
+  const cfg = read.cfg;
+  const snap = read.snapshot;
+  const S = {
+    list: null, listError: null, rows: new Map(), batches: [], queued: 0,
+    period: null, today: null, current: true,
+    filter: null, bucket: 'today', group: 'rank', tab: 'tasks', open: null, query: '', marks: new Map(), shown: 12,
+    page: 'close', advisory: readAdvisory(cfg.advisory),
+  };
+  let mcp = null;
+  let db = null;
+  const watches = [];
+  // Redraws replace every control: refocus the one with the same data-focus key.
+  const render = (focus = document.activeElement?.dataset?.focus) => {
+    try { draw(); if (focus) [...app.querySelectorAll('[data-focus]')].find((e) => e.dataset.focus === focus)?.focus(); } catch (error) { app.replaceChildren(stateBox('error', 'This dashboard stopped', [String((error && error.message) || error)], 'page_error')); }
+  };
+
+  /* Marks (done, snoozed) are this artifact's own notes, never QuickBooks writes. */
+  /* A db path segment allows letters, digits and _ - . ~ : @ + only: period~realm:step. */
+  const markKey = (taskId) => `${S.period}~${taskId}`;
+  const trackerDue = (client) => {
+    const due = client && client.close_tracker && client.close_tracker.due_date;
+    return typeof due === 'string' && due.length >= 10 ? due.slice(0, 10) : null;
+  };
+  const lockTarget = (client, end) => trackerDue(client) || addDays(end, cfg.offsets.lock);
+  const stepDue = (client, step, end) => {
+    if (step === 'links') return S.today;
+    const planned = addDays(end, cfg.offsets[step]);
+    const target = lockTarget(client, end);
+    return planned > target ? target : planned;
+  };
+  async function setMarkKey(key, mark) {
+    if (mark) S.marks.set(key, mark); else S.marks.delete(key);
+    render();
+    if (!db) return;
+    try {
+      const doc = db.doc(`marks/${key}`);
+      if (mark) await doc.set(mark); else await doc.delete();
+    } catch { /* kept on this page only */ }
+  }
+  const setMark = (taskId, mark) => setMarkKey(markKey(taskId), mark);
+
+  function tasks() {
+    const out = [];
+    if (!S.list) return out;
+    const end = monthEnd(S.period);
+    for (const client of S.list.clients) {
+      const row = S.rows.get(client.realm_id);
+      if (!row || row.state === 'pending') continue;
+      const base = { client: client.name || client.realm_id, realmId: client.realm_id };
+      if (row.state === 'error') { out.push({ ...base, id: `${client.realm_id}:data`, step: 'data', tier: 'urgent', due: S.today, blocker: true, reason: `Intuit Accountant Suite could not read this client (${row.error_code || 'error'})${row.retriable && !snap ? '; Refresh to retry' : ''}` }); continue; }
+      if (row.state !== 'ok' || row.closed) continue;
+      const all = openSteps(row, S.current, cfg.threshold);
+      const open = all.filter((s) => !cfg.hidden.includes(s));
+      for (const step of open) {
+        const d = stepDue(client, step, end);
+        out.push({ ...base, id: `${client.realm_id}:${step}`, step, due: d, blocker: step === 'links', tier: step === 'links' || daysBetween(S.today, d) <= 0 ? 'urgent' : 'due', reason: stepText(step, row, S.period) });
+      }
+      if (all.length === 0) {
+        const finalDone = S.marks.get(markKey(`${client.realm_id}:final`))?.done === true;
+        const step = finalDone || cfg.hidden.includes('final') ? 'lock' : 'final';
+        if (!cfg.hidden.includes(step)) {
+          const d = stepDue(client, step, end);
+          out.push({ ...base, id: `${client.realm_id}:${step}`, step, due: d, blocker: false, tier: daysBetween(S.today, d) <= 0 ? 'urgent' : 'due', reason: stepText(step, row, S.period) });
+        }
+      }
+    }
+    return out
+      .map((t) => {
+        const m = S.marks.get(markKey(t.id));
+        // A snooze only ever moves a task later.
+        if (!m || !m.snooze || (t.due && m.snooze <= t.due)) return t;
+        return { ...t, due: m.snooze, snoozed: true, tier: daysBetween(S.today, m.snooze) <= 0 ? 'urgent' : 'due' };
+      })
+      .filter((t) => !S.marks.get(markKey(t.id))?.done);
+  }
+  const rank = (a, b) => TIER_ORDER[a.tier] - TIER_ORDER[b.tier] || (b.blocker ? 1 : 0) - (a.blocker ? 1 : 0)
+    || (a.due || '9999').localeCompare(b.due || '9999') || a.client.localeCompare(b.client);
+
+  /* A snooze only ever moves a task later, so it is offered only on a task due today or earlier. */
+  const tomorrow = () => addDays(S.today, 1);
+  const canSnooze = (t) => !['final', 'lock', 'data'].includes(t.step) && daysBetween(S.today, t.due) <= 0;
+  let toastTimer = 0;
+  const live = el('div', 'toast-region');
+  live.setAttribute('role', 'status');
+  document.body.append(live);
+  function toast(text, undo) {
+    clearTimeout(toastTimer);
+    live.replaceChildren();
+    const box = el('div', 'toast');
+    const btn = el('button', null, 'Undo');
+    btn.type = 'button';
+    btn.addEventListener('click', () => { clearTimeout(toastTimer); box.remove(); undo(); });
+    live.append(append(box, el('span', null, text), btn));
+    toastTimer = setTimeout(() => { box.classList.add('out'); toastTimer = setTimeout(() => box.remove(), 400); }, 5000);
+  }
+  function snooze(t) {
+    const key = markKey(t.id);
+    const until = tomorrow();
+    setMarkKey(key, { snooze: until });
+    toast(`Snoozed ${t.client} · ${STEP_LABEL[t.step]} to ${fmtDate(until)}`, () => setMarkKey(key, null));
+  }
+  function snoozeButton(t) {
+    const b = el('button', 'btn quiet', `Snooze to ${fmtDate(tomorrow())}`);
+    b.type = 'button';
+    b.addEventListener('click', () => snooze(t));
+    return b;
+  }
+  function unsnoozeButton(t, label) {
+    const b = el('button', 'btn quiet', label);
+    b.type = 'button';
+    b.addEventListener('click', () => setMark(t.id, null));
+    return b;
+  }
+  function openClient(realmId) {
+    Object.assign(S, { tab: 'clients', open: realmId, filter: null, query: '' });
+    render(`client:${realmId}`);
+    setTimeout(() => { try { [...app.querySelectorAll('tr[data-realm]')].find((r) => r.dataset.realm === realmId)?.scrollIntoView?.({ block: 'nearest' }); } catch { /* scroll is a nicety */ } });
+  }
+
+  async function copy(text, button) {
+    let ok = false;
+    try { await navigator.clipboard.writeText(text); ok = true; } catch { /* clipboard blocked */ }
+    if (!ok) {
+      const area = el('textarea');
+      area.value = text;
+      document.body.append(area);
+      area.select();
+      try { ok = document.execCommand('copy'); } catch { ok = false; }
+      area.remove();
+    }
+    if (button) { const label = button.textContent; button.textContent = ok ? 'Copied' : 'Copy failed: select the text'; setTimeout(() => { button.textContent = label; }, 1600); }
+  }
+
+  /* Drop the watches first, so the refetch goes through the batch queue, not all at once. */
+  function reload() {
+    const period = S.period;
+    stopWatches();
+    Promise.resolve().then(() => mcp.invalidate(cfg.server)).catch(() => {}).then(() => loadList(period));
+  }
+  const retryNow = () => { S.retried = false; S.consent = undefined; reload(); };
+  /* Consent for the connector: ask once, or open the Permissions panel after a refusal. */
+  const consentName = () => `mcp:${cfg.server}`;
+  async function readConsent() {
+    try {
+      const perms = await window.claude.use('permissions');
+      S.consent = perms ? await perms.state(consentName()) : 'unavailable';
+    } catch { S.consent = 'unavailable'; }
+    render();
+  }
+  async function allowConnector() {
+    let outcome = 'unavailable';
+    try {
+      const perms = await window.claude.use('permissions');
+      if (perms) {
+        outcome = await perms.state(consentName());
+        if (outcome === 'denied') {
+          try { await perms.manage(); outcome = await perms.state(consentName()); } catch { outcome = 'panel_unavailable'; }
+        } else if (outcome !== 'granted') {
+          outcome = (await perms.request([consentName()]))[consentName()] || outcome;
+        }
+      }
+    } catch { /* the Artifact's Permissions menu is the way out */ }
+    S.consent = outcome;
+    if (outcome === 'granted') retryNow(); else render();
+  }
+  const CONSENT_TEXT = {
+    granted: 'Access is allowed. If this still fails, use Try again.',
+    prompt: 'No answer yet. Allow Intuit Accountant Suite when the page asks.',
+    denied: "Access is turned off for this page. Turn Intuit Accountant Suite on in this Artifact's Permissions menu, then Try again.",
+    panel_unavailable: "The Permissions panel did not open. Turn Intuit Accountant Suite on in this Artifact's Permissions menu, then Try again.",
+    unavailable: 'This view cannot ask for Intuit Accountant Suite access. Open the dashboard in the Claude app where Intuit Accountant Suite is connected.',
+  };
+  const CONSENT = new Set(['upstream_error', 'not_granted', 'not_in_manifest']);
+  function errorActions(code) {
+    const row = el('div', 'row');
+    if (CONSENT.has(code)) {
+      const allow = el('button', 'btn primary', 'Allow Intuit Accountant Suite');
+      allow.type = 'button';
+      allow.addEventListener('click', () => { allowConnector(); });
+      row.append(allow);
+    }
+    const again = el('button', 'btn', 'Try again');
+    again.type = 'button';
+    again.addEventListener('click', retryNow);
+    row.append(again);
+    return row;
+  }
+
+  function draw() {
+    if (S.listError) {
+      const code = normalize(S.listError).code;
+      const d = describe(S.listError, cfg.company);
+      const box = stateBox('error', d.title, d.lines, d.code);
+      if (CONSENT.has(code)) {
+        if (S.consent === undefined) { S.consent = null; readConsent(); }
+        if (S.consent) box.append(el('p', null, CONSENT_TEXT[S.consent] || ''), el('p', 'code', `Access: ${S.consent}`));
+      }
+      app.replaceChildren(append(box, errorActions(code)));
+      return;
+    }
+    if (!S.list) { app.replaceChildren(stateBox('', 'Loading your clients from QuickBooks…')); return; }
+    if (S.page === 'advisory') app.replaceChildren(header(), advisoryView());
+    else app.replaceChildren(header(), summary(), work());
+  }
+
+  function header() {
+    const card = el('section', 'card');
+    const close = S.page === 'close';
+    let controls = null;
+    if (close && !snap) {
+      const select = el('select');
+      select.setAttribute('aria-label', 'Close period');
+      const latest = S.list.default_period;
+      const periods = Array.from({ length: 6 }, (_, i) => prevPeriod(latest, i));
+      if (!periods.includes(S.period)) periods.push(S.period);
+      for (const p of periods) {
+        const o = el('option', null, `${monthName(p)}${p === latest ? ' (current)' : ''}`);
+        o.value = p;
+        o.selected = p === S.period;
+        select.append(o);
+      }
+      select.addEventListener('change', () => loadList(select.value));
+      const refresh = el('button', 'btn', 'Refresh');
+      refresh.type = 'button';
+      refresh.addEventListener('click', retryNow);
+      controls = append(el('div', 'row'), select, refresh);
+    }
+    const at = S.list.fetchedAt ? new Date(S.list.fetchedAt).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' }) : '';
+    const note = snap
+      ? `Snapshot taken ${at}. Reopening the page does not update it; ask Claude in chat for a new one.`
+      : `Live: every figure is read through your own Intuit Accountant Suite connection when the page opens.${at ? ` Checked ${at}.` : ''}`;
+    const tabs = el('div', 'pagetabs');
+    tabs.setAttribute('role', 'group');
+    tabs.setAttribute('aria-label', 'Page');
+    for (const [k, label] of [['close', 'Close'], ['advisory', 'Advisory']]) {
+      const t = el('button', 'pagetab', label);
+      t.type = 'button';
+      t.dataset.focus = `page:${k}`;
+      if (S.page === k) t.setAttribute('aria-current', 'true');
+      t.addEventListener('click', () => { S.page = k; render(); });
+      tabs.append(t);
+    }
+    append(card,
+      append(el('div', 'row spread hdr'),
+        append(el('div', 'row brand'), qbMark(), append(el('div'), el('p', 'eyebrow', 'Intuit Accountant Suite · Close dashboard'), el('h1', null, cfg.title || 'Close dashboard'), el('p', 'muted small', `${S.list.company.name}${S.list.company.is_firm ? '' : ' (one client)'}`))),
+        controls),
+      close ? el('p', 'note', `${note} "Today" and urgency labels use the firm's date of ${S.today}.`) : null,
+      tabs);
+    return card;
+  }
+
+  function advisoryButton(label, text) {
+    const b = el('button', 'btn', label);
+    b.type = 'button';
+    b.title = 'Select this Artifact in Claude, then paste the copied request in chat.';
+    b.addEventListener('click', () => copy(text, b));
+    return b;
+  }
+
+  function advisoryView() {
+    const card = el('section', 'card advisory');
+    // In one client, realm_id is that client, not a firm.
+    const firm = `${S.list.company.name} (${S.list.company.is_firm ? 'firm' : 'company'} ${cfg.realm_id})`;
+    const start = advisoryButton('Start advisory', `Run an advisory review (/advisory) for ${S.list.company.is_firm ? 'a client of ' : ''}${firm}. When it's ready, put it on the Advisory tab of this same close dashboard Artifact.`);
+    const a = S.advisory.advisory;
+    if (!a) {
+      const box = S.advisory.error
+        ? stateBox('error', 'The advisory on this dashboard cannot be shown', ['Start a new advisory to replace it.'], S.advisory.error)
+        : stateBox('', 'No advisory yet', ["Claude reviews one client's books and drafts findings and questions for them. Copy the request and paste it in chat."]);
+      box.append(append(el('div', 'row'), start));
+      card.append(box);
+      return card;
+    }
+    const when = new Date(a.updated_at).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' });
+    const update = advisoryButton('Update advisory', `Update the advisory on this close dashboard Artifact for ${firm}: rerun /advisory for "${a.title}", then replace the Advisory tab.`);
+    card.append(append(el('div', 'row spread'), append(el('div'), el('p', 'eyebrow', `Advisory · updated ${when}`), el('h2', null, a.title)), update));
+    for (const s of a.sections) {
+      const sec = append(el('div', 'section'), el('span', 'label', s.heading));
+      if (s.text) sec.append(el('p', null, s.text));
+      if (s.kpis) sec.append(kpiTiles(s.kpis));
+      if (s.chart) sec.append(chartView(s.chart, s.heading));
+      if (s.items) sec.append(append(el('ul', 'small'), ...s.items.map((i) => el('li', null, i))));
+      if (s.table) {
+        const hr = append(el('tr'), ...s.table.columns.map((c) => el('th', null, c)));
+        const body = append(el('tbody'), ...s.table.rows.map((r) => append(el('tr'), ...r.map((c) => el('td', null, c)))));
+        // Not .table-wrap: phones restyle those rows as cards and drop the column headers.
+        sec.append(append(el('div', 'adv-table'), append(el('table'), append(el('thead'), hr), body)));
+      }
+      card.append(sec);
+    }
+    return card;
+  }
+
+  function summary() {
+    const clients = S.list.clients;
+    const by = { closed: 0, ready: 0, work: 0, blocked: 0, unknown: 0, loading: 0, unchecked: 0 };
+    for (const c of clients) by[clientState(S.rows.get(c.realm_id), S.current, cfg.threshold)] += 1;
+    const known = clients.length - by.unknown - by.loading - by.unchecked;
+    const open = known - by.closed;
+    const end = monthEnd(S.period);
+    const lock = addDays(end, cfg.offsets.lock);
+    const left = daysBetween(S.today, lock);
+    const card = el('section', 'card');
+    const eyebrow = el('p', 'eyebrow', `${monthName(S.period)} close · default lock target ${fmtDate(lock)} · ${left > 0 ? `${left} days left` : left === 0 ? 'due today' : `${-left} days past target`}`);
+    if (S.list.clients_unavailable) { append(card, eyebrow, stateBox('error', "Couldn't read your client list", ['QuickBooks did not return it just now. Use Refresh to try again.'])); return card; }
+    if (clients.length === 0) { append(card, eyebrow, stateBox('', 'No client books found for this firm', ['If you expected clients here, open the client list in QuickBooks to check the firm is set up.'])); return card; }
+    const headline = el('p', 'headline', by.loading ? `Checking ${known + by.unknown} of ${clients.length - by.unchecked} clients…` : known === 0 ? 'No clients checked yet' : open > 0 ? `${open} clients still open` : `All ${known} checked clients closed`);
+    const left_out = [by.unknown ? `${by.unknown} couldn't be read` : '', by.unchecked ? `${by.unchecked} not checked yet` : ''].filter(Boolean).join(', ');
+    if (!by.loading) headline.append(el('span', 'muted small', ` of ${clients.length}${left_out ? ` · ${left_out}, left out of the totals` : ''}`));
+    const segs = [['closed', 'closed'], ['ready', 'ready to close'], ['work', 'in progress'], ['blocked', 'blocked'], ['unknown', "can't read"], ['loading', 'checking'], ['unchecked', 'not checked yet']];
+    const bar = el('div', 'bar');
+    bar.setAttribute('role', 'group');
+    bar.setAttribute('aria-label', 'Clients by close state');
+    const key = el('div', 'key');
+    for (const [k, label] of segs) {
+      if (!by[k]) continue;
+      const b = el('button', `s-${k}`, by[k]);
+      b.type = 'button';
+      b.style.flex = String(Math.max(by[k], clients.length * 0.035));
+      b.title = `${by[k]} ${label}`;
+      b.setAttribute('aria-pressed', String(S.tab === 'clients' && S.filter === k));
+      b.addEventListener('click', () => { Object.assign(S, { filter: S.tab === 'clients' && S.filter === k ? null : k, tab: 'clients', open: null, shown: 12 }); render(); });
+      bar.append(b);
+      const item = el('span', null, label[0].toUpperCase() + label.slice(1));
+      item.prepend(el('i', `s-${k}`));
+      key.append(item);
+    }
+    append(card, eyebrow, headline, bar, key);
+    if (S.list.close_tracker_unavailable) card.append(el('p', 'note', 'Close status, due dates and task progress could not be read just now.'));
+    if (S.list.total > clients.length) card.append(el('p', 'note', `Showing the first ${clients.length} of ${S.list.total} clients.`));
+    const room = MAX_WATCHES - watches.length;
+    const waiting = S.batches.filter((b) => !b.wanted && !b.started);
+    if (waiting.length > 0 && S.queued === 0 && room > 0) {
+      const next = waiting.slice(0, room);
+      const btn = el('button', 'btn quiet', `Check ${next.reduce((n, b) => n + b.ids.length, 0)} more clients`);
+      btn.type = 'button';
+      btn.addEventListener('click', () => { for (const b of next) b.wanted = true; pump(); render(); });
+      card.append(btn);
+    } else if (waiting.length > 0 && room <= 0) {
+      card.append(el('p', 'note', `This page can check about ${(MAX_WATCHES - 1) * BATCH} clients at once; the rest show as not checked yet. Ask Claude about one of them in chat.`));
+    }
+    return card;
+  }
+
+  function work() {
+    const card = el('section', 'card');
+    const tabs = el('div', 'tabs');
+    tabs.setAttribute('role', 'group');
+    tabs.setAttribute('aria-label', 'View');
+    for (const [k, label] of [['tasks', 'Tasks'], ['clients', 'Clients']]) {
+      const b = el('button', null, label);
+      b.type = 'button';
+      b.dataset.focus = `tab:${k}`;
+      if (S.tab === k) b.setAttribute('aria-current', 'true');
+      b.addEventListener('click', () => { S.tab = k; render(); });
+      tabs.append(b);
+    }
+    card.append(append(el('div', 'workhead'), el('h2', null, S.tab === 'tasks' ? 'What needs my attention' : 'Clients'), tabs));
+    return S.tab === 'tasks' ? queue(card) : clientsTable(card);
+  }
+
+  function queue(card) {
+    const all = tasks();
+    const inBucket = (b) => all.filter((t) => bucketOf(t.due, S.today) === b).sort(rank);
+    const buckets = el('div', 'buckets');
+    for (const [k, label] of BUCKETS) {
+      const list = inBucket(k);
+      const b = el('button', 'bucket');
+      b.type = 'button';
+      b.setAttribute('aria-pressed', String(S.bucket === k));
+      const urgent = list.filter((t) => t.tier === 'urgent').length;
+      append(b, el('span', 'lbl', label), el('span', 'num', list.length), el('span', 'hot', urgent ? `${urgent} urgent` : ''));
+      b.addEventListener('click', () => { S.bucket = k; render(); });
+      buckets.append(b);
+    }
+    card.append(buckets);
+    const list = inBucket(S.bucket);
+    if (list.length === 0) { card.append(stateBox('', `Nothing ${BUCKETS.find((b) => b[0] === S.bucket)[1].toLowerCase()}.`)); return card; }
+    const tools = el('div', 'row spread task-tools');
+    const group = el('button', 'btn quiet', S.group === 'rank' ? 'Group by step' : 'Ranked');
+    group.type = 'button';
+    group.addEventListener('click', () => { S.group = S.group === 'rank' ? 'step' : 'rank'; render(); });
+    const all8 = el('button', 'btn', 'Ask Claude about all');
+    all8.type = 'button';
+    all8.title = 'Copies a prompt to ask Claude about these tasks one at a time.';
+    all8.addEventListener('click', () => copy(`Walk me through these close tasks one at a time:\n${list.map((t, i) => `${i + 1}. ${promptFor(t, S.period, S.list.company)}`).join('\n')}`, all8));
+    append(tools, group, all8);
+    card.append(tools);
+    const table = el('table', 'task-table');
+    const head = el('thead');
+    const hr = el('tr');
+    for (const h of ['Tier', 'Client', 'Step', 'Issue', 'When', '']) hr.append(el('th', null, h));
+    head.append(hr);
+    const body = el('tbody');
+    const rowOf = (t) => {
+      const tr = el('tr', 'task');
+      const w = whenText(t.due, S.today);
+      const name = el('button', 'linkish', t.client);
+      name.type = 'button';
+      name.addEventListener('click', () => openClient(t.realmId));
+      const ask = el('button', 'btn', 'Ask Claude');
+      ask.type = 'button';
+      ask.title = 'Copies a prompt for this task. Paste it in the chat to start.';
+      ask.addEventListener('click', () => copy(promptFor(t, S.period, S.list.company), ask));
+      append(tr, append(el('td', 'c-tier'), el('span', `chip ${t.tier}`, t.tier[0].toUpperCase() + t.tier.slice(1))), append(el('td', 'c-name'), name), el('td', 'c-step', STEP_LABEL[t.step] || 'Data'), el('td', 'c-issue', t.reason), el('td', `c-when${w.late ? ' late' : ''}`, `${w.text}${t.snoozed ? ' · snoozed' : ''}`), append(el('td', 'c-acts'), append(el('div', 'row'), ask, canSnooze(t) ? snoozeButton(t) : t.snoozed ? unsnoozeButton(t, 'Undo snooze') : null)));
+      return tr;
+    };
+    if (S.group === 'step') {
+      const groups = new Map();
+      for (const t of list) { if (!groups.has(t.step)) groups.set(t.step, []); groups.get(t.step).push(t); }
+      for (const [step, ts] of groups) {
+        const g = el('tr', 'group');
+        const td = el('td', null, `${STEP_LABEL[step] || 'Data'} · ${ts.length} client${ts.length === 1 ? '' : 's'}`);
+        td.colSpan = 6;
+        g.append(td);
+        body.append(g, ...ts.map(rowOf));
+      }
+    } else body.append(...list.map(rowOf));
+    card.append(append(el('div', 'table-wrap'), append(table, head, body)));
+    card.append(el('p', 'note', `Ranked by urgency, then blockers, then date, as of ${fmtDate(S.today)}. Each offset step is due a set number of days after ${fmtDate(monthEnd(S.period))}, capped at the client's close due date when QuickBooks has one; a broken bank connection is always due today. Snooze and Done are notes on this page, never QuickBooks changes.`));
+    return card;
+  }
+
+  function cellFor(step, row) {
+    if (!row || row.state === 'pending') return el('span', 'muted', '…');
+    if (row.state !== 'ok') return el('span', 'muted', '?');
+    if (row.closed) return el('span', 'cell-ok', '✓');
+    if ((step === 'links' || step === 'feed') && !S.current) return el('span', 'muted', '–');
+    const open = openSteps(row, S.current, cfg.threshold);
+    if (step === 'final' && !open.length && S.marks.get(markKey(`${row.realm_id}:final`))?.done) return el('span', 'cell-ok', '✓');
+    if (step === 'final' || step === 'lock') return el('span', 'muted', 'To do');
+    if (!open.includes(step)) return el('span', 'cell-ok', '✓');
+    const n = step === 'links' ? row.bank_links.broken.length : step === 'feed' ? row.bank_links.pending_now : step === 'recon' ? row.reconcile.open.length + row.reconcile.never_reconciled.length : row.uncategorized.in_period + row.uncategorized.before_period;
+    return el('span', step === 'links' ? 'cell-bad' : 'cell-n', n);
+  }
+
+  function clientsTable(card) {
+    const search = el('input');
+    search.type = 'search';
+    search.placeholder = 'Search clients';
+    search.value = S.query;
+    search.addEventListener('input', () => { S.query = search.value; S.shown = 12; render(); setTimeout(() => { const s = app.querySelector('input[type=search]'); if (s) { s.focus(); s.setSelectionRange(s.value.length, s.value.length); } }); });
+    const tools = append(el('div', 'row tools'), search);
+    if (S.filter) {
+      const clear = el('button', 'btn quiet', `${STATE_LABEL[S.filter]} ×`);
+      clear.type = 'button';
+      clear.setAttribute('aria-label', `Clear the ${STATE_LABEL[S.filter]} filter`);
+      clear.addEventListener('click', () => { S.filter = null; S.shown = 12; render(); });
+      tools.append(clear);
+    }
+    card.append(tools);
+    const order = { blocked: 0, unknown: 1, work: 2, ready: 3, loading: 4, unchecked: 5, closed: 6 };
+    const q = S.query.trim().toLowerCase();
+    const rows = S.list.clients
+      .map((c) => ({ c, row: S.rows.get(c.realm_id), st: clientState(S.rows.get(c.realm_id), S.current, cfg.threshold) }))
+      .filter((x) => (S.filter ? x.st === S.filter : x.st !== 'closed'))
+      .filter((x) => !q || (x.c.name || '').toLowerCase().includes(q))
+      .sort((a, b) => order[a.st] - order[b.st] || (a.c.name || '').localeCompare(b.c.name || ''));
+    const closedCount = S.list.clients.filter((c) => clientState(S.rows.get(c.realm_id), S.current, cfg.threshold) === 'closed').length;
+    const steps = STEP_KEYS.filter((s) => !cfg.hidden.includes(s));
+    const table = el('table', 'clients-table');
+    const hr = el('tr');
+    hr.append(el('th', null, 'Client'), el('th', null, 'Status'), el('th', null, 'Due'), el('th', null, 'Tasks'), el('th', null, 'Checks'));
+    for (const s of steps) hr.append(el('th', null, s === 'lock' ? `Closed ${fmtDate(monthEnd(S.period))}` : STEP_LABEL[s]));
+    const body = el('tbody');
+    // A client opened from a task stays in view even past the page size.
+    const shown = Math.max(S.shown, rows.findIndex((x) => x.c.realm_id === S.open) + 1);
+    for (const { c, row, st } of rows.slice(0, shown)) {
+      const isOpen = S.open === c.realm_id;
+      const tr = el('tr', `client${isOpen ? ' open-row' : ''}`);
+      tr.dataset.realm = c.realm_id;
+      const name = el('button', 'linkish', c.name || c.realm_id);
+      name.type = 'button';
+      name.dataset.focus = `client:${c.realm_id}`;
+      name.setAttribute('aria-expanded', String(isOpen));
+      name.addEventListener('click', () => { S.open = isOpen ? null : c.realm_id; S.shown = shown; render(); });
+      const why = row && row.state === 'no_access' ? noAccessText(row) : row && row.state === 'error' ? 'Intuit Accountant Suite could not read this client' : '';
+      const tracker = c.close_tracker;
+      append(
+        tr,
+        append(el('td', 'c-name'), name, why ? el('div', 'muted small', why) : null,
+          (() => { const q = clientQuestions(row); return q ? el('div', `small cq${q.replied ? ' cq-replied' : ''}`, q.text) : null; })()),
+        el('td', `c-status${tracker ? '' : ' muted'}`, tracker ? tracker.status : '–'),
+        el('td', `c-due${trackerDue(c) ? '' : ' muted'}`, trackerDue(c) ? fmtDate(trackerDue(c)) : '–'),
+        el('td', `c-tasks${tracker ? '' : ' muted'}`, tracker ? `${tracker.tasks_done} of ${tracker.tasks_total}` : '–'),
+        append(el('td', 'c-chip'), el('span', `chip ${st}`, STATE_LABEL[st])),
+      );
+      for (const s of steps) {
+        const td = append(el('td', 'pip'), cellFor(s, row));
+        td.title = s === 'lock' ? `Closed ${fmtDate(monthEnd(S.period))}` : STEP_LABEL[s];
+        tr.append(td);
+      }
+      body.append(tr);
+      if (isOpen) {
+        const td = el('td');
+        td.colSpan = 5 + steps.length;
+        body.append(append(el('tr', 'detail'), append(td, clientDetail(c.realm_id))));
+      }
+    }
+    if (rows.length === 0) card.append(stateBox('', S.filter ? 'No clients in this state.' : 'No open clients.'));
+    else card.append(append(el('div', 'table-wrap client-table-wrap'), append(table, append(el('thead'), hr), body)));
+    const foot = el('div', 'row');
+    if (rows.length > shown) {
+      const more = el('button', 'btn quiet', `Show ${Math.min(12, rows.length - shown)} more of ${rows.length - shown}`);
+      more.type = 'button';
+      more.addEventListener('click', () => { S.shown = shown + 12; render(); });
+      foot.append(more);
+    }
+    if (!S.filter && closedCount > 0) {
+      const show = el('button', 'btn quiet', `${closedCount} closed through ${fmtDate(monthEnd(S.period))} · Show closed`);
+      show.type = 'button';
+      show.addEventListener('click', () => { S.filter = 'closed'; S.shown = 12; render(); });
+      foot.append(show);
+    }
+    card.append(foot);
+    return card;
+  }
+
+  function clientDetail(realmId) {
+    const client = S.list.clients.find((c) => c.realm_id === realmId) || { realm_id: realmId, name: realmId };
+    const row = S.rows.get(realmId);
+    const card = el('div');
+    const end = monthEnd(S.period);
+    const tracker = client.close_tracker;
+    const metadata = tracker
+      ? `${tracker.status} · Due ${trackerDue(client) ? fmtDate(trackerDue(client)) : 'not set'} · ${tracker.tasks_done} of ${tracker.tasks_total} tasks`
+      : S.list.close_tracker_unavailable ? 'Close status, due date and task progress unavailable' : '';
+    const checked = row && row.checked_at ? `Checked ${new Date(row.checked_at).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })}` : '';
+    card.append(el('p', 'muted small', [`Lock target ${fmtDate(lockTarget(client, end))}`, metadata, checked].filter(Boolean).join(' · ')));
+    if (!row || row.state !== 'ok') {
+      card.append(stateBox(row && row.state === 'error' ? 'error' : '', row && row.state === 'no_access' ? noAccessText(row) : row && row.state === 'error' ? 'Intuit Accountant Suite could not read this client' : row && row.state === 'unchecked' ? (snap ? 'Not checked in this snapshot: ask Claude about this client in chat' : 'Not checked yet: use Check more on the summary, or ask Claude about this client in chat') : 'Still checking…', [row && row.error_code ? `Code: ${row.error_code}` : '']));
+      return card;
+    }
+    const list = el('ul', 'steps');
+    const open = openSteps(row, S.current, cfg.threshold);
+    for (const s of STEP_KEYS.filter((k) => !cfg.hidden.includes(k))) {
+      if ((s === 'links' || s === 'feed') && !S.current) continue;
+      const isOpen = open.includes(s);
+      const done = row.closed || (!isOpen && !['final', 'lock'].includes(s)) || (s === 'final' && S.marks.get(markKey(`${realmId}:final`))?.done);
+      const li = el('li');
+      const dueDate = stepDue(client, s, end);
+      const due = s === 'links' && dueDate === S.today ? 'Ongoing' : `Do by ${fmtDate(dueDate)}`;
+      const sub = done ? 'Done' : isOpen ? `${stepText(s, row, S.period)} · ${due}` : `${stepText(s, row, S.period)} · ${due}`;
+      const task = { client: client.name || realmId, realmId, id: `${realmId}:${s}`, step: s, due: dueDate };
+      const ask = el('button', 'btn', 'Ask Claude');
+      ask.type = 'button';
+      ask.addEventListener('click', () => copy(promptFor(task, S.period, S.list.company), ask));
+      const tail = el('div', 'row task-actions');
+      // Final review and lock wait for every check, hidden ones included, as in Tasks.
+      if (!done && !(['final', 'lock'].includes(s) && open.length > 0)) tail.append(ask);
+      if (s === 'final' && !row.closed && open.length === 0) {
+        const mark = el('button', 'btn quiet', done ? 'Undo review' : 'Mark reviewed');
+        mark.type = 'button';
+        mark.addEventListener('click', () => setMark(`${realmId}:final`, done ? null : { done: true, at: new Date().toISOString() }));
+        tail.append(mark);
+      }
+      const snoozed = S.marks.get(markKey(task.id))?.snooze;
+      if (!done && snoozed && snoozed > dueDate && snoozed > S.today) append(tail, el('span', 'muted small', `Snoozed to ${fmtDate(snoozed)}`), unsnoozeButton(task, 'Undo'));
+      else if (!done && canSnooze(task)) tail.append(snoozeButton(task));
+      append(li, el('span', `dot ${done ? 'done' : isOpen ? 'stuck' : ''}`, done ? '✓' : isOpen ? '!' : ''), append(el('div', 'grow'), el('span', null, s === 'lock' ? `Books closed through ${fmtDate(end)}` : STEP_LABEL[s]), el('small', null, sub), tail));
+      list.append(li);
+    }
+    card.append(list);
+    const q = clientQuestions(row);
+    if (q) {
+      const ask = el('button', 'btn', q.replied ? 'Read replies' : 'Ask Claude');
+      ask.type = 'button';
+      ask.addEventListener('click', () => copy(promptFor({ client: client.name || realmId, realmId, step: 'replies' }, S.period, S.list.company), ask));
+      card.append(append(el('div', 'row'), el('p', `note grow cq${q.replied ? ' cq-replied' : ''}`, `${q.text}.`), ask));
+    }
+    const notes = [];
+    if (row.books_closed_through) notes.push(`Books closed through ${fmtDate(row.books_closed_through)}.`);
+    // Closed rows carry no checks.
+    if (!row.closed) {
+      const hiddenOpen = open.filter((s) => cfg.hidden.includes(s));
+      if (hiddenOpen.length) notes.push(`Hidden steps still open: ${hiddenOpen.map((s) => STEP_LABEL[s]).join(', ')}.`);
+      if (row.reconcile && row.reconcile.never_reconciled.length) notes.push(`Never reconciled (may have no activity): ${row.reconcile.never_reconciled.join(', ')}.`);
+      if (row.uncategorized && row.uncategorized.no_accounts) notes.push('No Uncategorized accounts found in this company.');
+      if (!S.current && row.bank_links) notes.push(`Now: ${row.bank_links.pending_now} waiting in the bank feed, ${row.bank_links.broken.length} connection(s) to fix.`);
+    }
+    for (const n of notes) card.append(el('p', 'note', n));
+    return card;
+  }
+
+  /* ---------- Loading: one list watch, then check batches, IN_FLIGHT at a time. ---------- */
+  function stopWatches() { while (watches.length) { const u = watches.pop(); try { u(); } catch { /* gone */ } } }
+  function watch(tool, input, handler) {
+    try {
+      const unsub = mcp.watchTool(cfg.server, tool, input, handler, { cache: { staleTime: STALE_MS } });
+      if (typeof unsub === 'function') { watches.push(unsub); return unsub; }
+    } catch (error) { handler({ type: 'error', error }); }
+    return undefined;
+  }
+  function unwatch(unsub) {
+    const i = watches.indexOf(unsub);
+    if (i >= 0) watches.splice(i, 1);
+    try { if (unsub) unsub(); } catch { /* gone */ }
+  }
+  const failRow = (id, error) => {
+    const e = normalize(error);
+    return { realm_id: id, state: 'error', error_code: e.inner || e.code || 'unknown', retriable: e.retryable === true || e.retriable === true };
+  };
+  function pump() {
+    while (S.queued < IN_FLIGHT && watches.length < MAX_WATCHES) {
+      const next = S.batches.find((b) => b.wanted && !b.started);
+      if (!next) break;
+      next.started = true;
+      S.queued += 1;
+      for (const id of next.ids) if (S.rows.get(id)?.state === 'unchecked') S.rows.delete(id);
+      let settled = false;
+      const settle = () => { if (!settled) { settled = true; S.queued -= 1; pump(); } };
+      // A watch delivers a cached copy, then fresh data, then each refetch: every handler step is idempotent.
+      const input = { realm_id: cfg.realm_id, period: S.period, client_realm_ids: next.ids };
+      const gen = S.gen;
+      next.unsub = watch('firm_check_closes', input, (ev) => {
+        if (S.gen !== gen) return;
+        if (!isObj(ev)) return;
+        if (ev.type === 'error') {
+          for (const id of next.ids) S.rows.set(id, failRow(id, ev.error));
+        } else if (ev.type === 'data') {
+          const failed = failureOf(ev.result);
+          const p = payloadOf(ev.result);
+          if (failed || !isObj(p) || !Array.isArray(p.clients) || p.period !== S.period) {
+            for (const id of next.ids) S.rows.set(id, failRow(id, failed || { code: 'unexpected_result' }));
+          } else {
+            for (const id of next.ids) {
+              const r = p.clients.find((c) => isObj(c) && c.realm_id === id);
+              // Still not reached on its one retry: say so instead of checking forever.
+              S.rows.set(id, !validRow(r) ? failRow(id, { code: 'unexpected_result' })
+                : r.state === 'pending' && next.retry ? { realm_id: id, state: 'error', error_code: 'timeout', retriable: true } : r);
+            }
+            const pending = next.ids.filter((id) => S.rows.get(id)?.state === 'pending');
+            if (pending.length && !next.retry && !next.retried) {
+              // Retry once, fresh: drop this watch and its cached answer, or the same input would
+              // replay the pending rows (and a second identical watch is refused).
+              next.retried = true;
+              unwatch(next.unsub);
+              const gen = S.gen;
+              Promise.resolve()
+                .then(() => mcp.invalidate(cfg.server, 'firm_check_closes', input))
+                .catch(() => {})
+                .then(() => {
+                  if (S.gen !== gen) return; // the period changed meanwhile
+                  S.batches.push({ ids: next.ids, wanted: true, started: false, retry: true });
+                  pump();
+                });
+            }
+          }
+        }
+        settle();
+        render();
+      });
+    }
+  }
+  /* Batches every listed client not yet in one; past MAX_BATCHES they wait for a click. */
+  function batchNew(clients) {
+    const seen = new Set(S.batches.flatMap((b) => b.ids));
+    const ids = clients.map((c) => c.realm_id).filter((id) => !seen.has(id));
+    for (let i = 0; i < ids.length; i += BATCH) {
+      const wanted = S.batches.filter((b) => !b.retry).length < MAX_BATCHES;
+      const batch = ids.slice(i, i + BATCH);
+      if (!wanted) for (const id of batch) S.rows.set(id, { realm_id: id, state: 'unchecked' });
+      S.batches.push({ ids: batch, wanted, started: false });
+    }
+    pump();
+  }
+  const CLEARS = new Set(['server_not_connected', 'needs_reauth', 'not_in_manifest', 'blocked_by_policy', 'approval_required', 'not_granted']);
+  function loadList(period) {
+    stopWatches();
+    S.list = null; S.listError = null; S.rows = new Map(); S.batches = []; S.queued = 0; S.open = null; S.filter = null; S.shown = 12;
+    S.period = period;
+    S.gen = (S.gen || 0) + 1;
+    render();
+    const input = { realm_id: cfg.realm_id, ...(period ? { period } : {}) };
+    watch('firm_list_closes', input, (ev) => {
+      if (!isObj(ev)) return;
+      if (ev.type === 'error') {
+        // A first call can come back retryable while consent is still being decided: retry it once.
+        if (!S.list && !S.retried && isObj(ev.error) && ev.error.retryable === true) {
+          S.retried = true;
+          const after = Number(ev.error.retryAfterMs);
+          setTimeout(reload, Number.isFinite(after) && after >= 0 ? after : 1500);
+          return;
+        }
+        // A transient error keeps what is shown; a denial retracts it.
+        if (!S.list || CLEARS.has(ev.error && ev.error.code)) { S.listError = ev.error; S.list = null; render(); }
+        return;
+      }
+      if (ev.type !== 'data') return;
+      S.retried = false;
+      const failed = failureOf(ev.result);
+      if (failed) { S.listError = failed; S.list = null; render(); return; }
+      const p = payloadOf(ev.result);
+      if (!validList(p)) { S.listError = { code: 'unexpected_result', message: 'firm_list_closes returned data this page cannot read. This is a page bug.' }; render(); return; }
+      if (p.company.realm_id !== cfg.realm_id) { S.listError = { code: 'realm_mismatch' }; S.list = null; render(); return; }
+      if (S.list && p.period !== S.period) {
+        S.gen = (S.gen || 0) + 1;
+        for (const batch of S.batches) unwatch(batch.unsub);
+        S.rows = new Map(); S.batches = []; S.queued = 0;
+      }
+      S.listError = null;
+      S.today = p.server_date;
+      S.period = p.period;
+      const latest = prevPeriod(p.server_date.slice(0, 7));
+      S.current = p.period === latest;
+      S.list = { ...p, default_period: latest, fetchedAt: isObj(ev.result.cache) ? ev.result.cache.storedAt : Date.now() };
+      batchNew(p.clients);
+      render();
+    });
+  }
+
+  if (snap) {
+    S.today = snap.list.server_date;
+    S.period = snap.list.period;
+    const latest = prevPeriod(S.today.slice(0, 7));
+    S.current = S.period === latest;
+    S.list = { ...snap.list, default_period: latest, fetchedAt: snap.captured_at };
+    for (const c of snap.list.clients) S.rows.set(c.realm_id, { realm_id: c.realm_id, state: 'unchecked' });
+    for (const r of snap.rows) S.rows.set(r.realm_id, r);
+  } else {
+    try {
+      mcp = window.claude && typeof window.claude.use === 'function' ? await window.claude.use('mcp') : null;
+    } catch (error) { S.listError = isObj(error) && error.code ? error : { code: 'mcp_unavailable', message: String(error) }; render(); return; }
+    if (!mcp) { S.listError = { code: 'mcp_unavailable', message: 'claude.use("mcp") returned null.' }; render(); return; }
+  }
+
+  /* The marks store is optional: without it, Done and Snooze last only for this view. */
+  Promise.resolve().then(() => window.claude.use('db')).then((store) => {
+    db = store || null;
+    if (!db) return;
+    try {
+      db.collection('marks').onSnapshot(
+        (snap) => {
+          const next = new Map();
+          for (const doc of snap.docs || []) next.set(doc.id, doc.data());
+          S.marks = next;
+          render();
+        },
+        () => { /* marks stay local to this view */ },
+      );
+    } catch { /* marks stay local */ }
+  }).catch(() => {});
+  if (snap) render();
+  else loadList(cfg.period && cfg.period !== 'current' ? cfg.period : undefined);
+}
+
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => boot());
+else boot();
+</script>
+<script type="application/json" id="claudebooks-data">
