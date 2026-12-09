@@ -1,16 +1,15 @@
 ---
 name: onboard-accountant
-description: "Set up Intuit Accountant Suite for an accounting firm: sign in, stay on the firm's QuickBooks Online Accountant company rather than a client book, then capture the firm's month-end close policy and checklist from a document, typed steps or a short survey. Use when the user invokes /onboard-accountant, says they are an accountant or bookkeeper setting up Intuit Accountant Suite for their firm, or asks to see, edit or change their close policy or close checklist. For a small business's own books, onboard is the setup skill. It writes nothing to QuickBooks."
+description: "Set up Intuit Accountant Suite for an accounting firm: sign in, stay on the firm's QuickBooks Online Accountant company rather than a client book, then build the firm's close dashboard with a portfolio overview of its clients on the Advisory tab. Use when the user invokes /onboard-accountant, or says they are an accountant or bookkeeper setting up Intuit Accountant Suite for their firm. For a small business's own books, onboard is the setup skill. It writes nothing to QuickBooks."
 compatibility: Requires the Intuit Accountant Suite MCP tools.
 ---
 
 # Intuit Accountant Suite accountant onboarding
 
-Take an accountant from signed out to working in their firm company, then capture how the firm
-closes the month. It signs in, finds the firm, keeps the firm itself (never one of its client
-books), saves the firm's close policy and checklist, schedules the close for its clients, opens the
-firm's close dashboard, and fills its Advisory tab with a portfolio overview of the clients. Setup
-works only at the firm.
+Take an accountant from signed out to working in their firm company, then open the firm's close
+dashboard. It signs in, finds the firm, keeps the firm itself (never one of its client books),
+builds the firm's close dashboard, and fills its Advisory tab with a portfolio overview of the
+clients. Setup works only at the firm.
 
 ## Voice
 
@@ -37,19 +36,16 @@ works only at the firm.
 - After two failed or empty reads in one step, tell the user what came back and one next action.
   Do not work around it with other tools, reports, or connectors.
 - Call only `firm_get_context`, `firm_choose`, `firm_clients`, `company_get_context`,
-  `company_directory`, `company_wait`, `company_select`, `quickbooks_labs_connect`,
-  `quickbooks_labs_get_started`, `close_preferences_get`, `close_preferences_setup` and
-  `close_preferences_save`, the shell and the Artifact tool for the checklist page
-  ([close-policy.md](references/close-policy.md)), `search_mcp_registry` and `suggest_connectors`
-  once each where S2 or S3 says, plus your host's own scheduled-task tool as
-  [Step 3](#step-3-schedule-and-finish) says. Never wait on a timer or poll.
-- Write nothing to QuickBooks. `company_select` saves which company Intuit Accountant Suite uses, and
-  `close_preferences_save` saves the close policy in Intuit Accountant Suite; neither changes any books.
+  `company_directory`, `company_wait`, `company_select`, `quickbooks_labs_connect` and
+  `quickbooks_labs_get_started`, plus `search_mcp_registry` and `suggest_connectors` once each where
+  S2 or S3 says. Never wait on a timer or poll.
+- Write nothing to QuickBooks. `company_select` saves which company Intuit Accountant Suite uses; it
+  changes no books.
 - Never open a client book: never pass `firm_realm_id` to `company_select`, and never call it
-  with a client's `realm_id`. Load no other skill, except `books-close-dashboard`, `advisory` and
-  `onboard-accountant-client` when [Step 3](#step-3-schedule-and-finish) says; while
-  `books-close-dashboard` builds the dashboard and `advisory` writes its portfolio overview, their
-  read-only `firm_list_closes`, `firm_check_closes` and `firm_read_portfolio` calls are allowed
+  with a client's `realm_id`. Load no other skill, except `books-close-dashboard` and `advisory`
+  when [Step 2](#step-2-the-close-dashboard) says; while `books-close-dashboard` builds the
+  dashboard and `advisory` writes its portfolio overview, their read-only `firm_list_closes`,
+  `firm_check_closes` and `firm_read_portfolio` calls, the shell and the Artifact tool are allowed
   too.
 - Show only Intuit Accountant Suite firms. Never call `company_list`: its card lists every company.
   The firm cards are `firm_choose` (S3) and `firm_clients` (Step 1).
@@ -67,23 +63,17 @@ The first thing the user sees, written before any tool call:
 to help your clients close their books. I'll walk you through it one step at a time:
 
 1. Connect to your QuickBooks firm
-2. Tell me how your firm closes the month
-3. Review and save your close policy and checklist
-4. Connect the apps your close needs
-5. Schedule the close and open your dashboard
-6. Get a portfolio overview of your clients on the dashboard"
+2. Open your close dashboard
+3. Get a portfolio overview of your clients on the dashboard"
 
 Write the list exactly as given.
 
-A rerun, a reply to a card, or a request about the close policy gets no welcome. A request to see or
-change the close policy in a conversation already in the firm goes straight to
-[Step 2](#step-2-the-close-policy).
+A rerun or a reply to a card gets no welcome.
 
 ## S2. Check sign-in
 
 1. One ToolSearch for `firm_get_context`, `firm_choose`, `firm_clients`, `company_get_context`,
-   `company_directory`, `company_wait`, `company_select`, `quickbooks_labs_connect`,
-   `close_preferences_get`, `close_preferences_setup` and `close_preferences_save`, when any is
+   `company_directory`, `company_wait`, `company_select` and `quickbooks_labs_connect`, when any is
    deferred.
 2. Call `firm_get_context` once.
    - `active_company.is_firm` true: this conversation is already in the firm. Go straight to
@@ -199,43 +189,38 @@ Write only the quoted lines below; no note before them about what was read or ch
    `card_unavailable` pick), call `firm_clients`. It opens a read-only card on the firm and its
    client books, and selects nothing; do not call `company_wait` or `company_select` after it. If
    that call fails or opens no card, open no other card.
-3. After the card, write: "You're in **<firm>**, with <N> clients in total. Everything we set up
-   next is saved for the firm." N is `client_count`, written as a number ("1 client in total"
-   for one). Without `client_count`, write "You're in **<firm>**. Everything we set up next is
-   saved for the firm." The card shows the names; never name, list or describe a client in the
-   chat, and do not point at the card ("here are its clients", "see above").
-4. Go on to [Step 2](#step-2-the-close-policy) in the same turn. Write nothing else between.
+3. After the card, write: "You're in **<firm>**, with <N> clients in total." N is `client_count`,
+   written as a number ("1 client in total" for one). Without `client_count`, write "You're in
+   **<firm>**." The card shows the names; never name, list or describe a client in the chat, and
+   do not point at the card ("here are its clients", "see above").
+4. Go on to [Step 2](#step-2-the-close-dashboard) in the same turn. Write nothing else between.
 
 <!-- TODO(onboard-accountant/client-details): per-client lines on the client card (bank and card
 accounts, transactions to review, books closed through) need per-client reads with a cap. -->
 
-<!-- TODO(onboard-accountant/close-policy-reuse): when the sign-in has another firm with a saved
-close policy, offer here to reuse it for this firm. -->
+## Step 2. The close dashboard
 
-## Step 2. The close policy
+Right after Step 1, in the same turn, load the `books-close-dashboard` skill and follow it with its
+defaults (last finished month, default steps and title): do not ask what to change. Build one per
+firm in a conversation: when this firm's dashboard is already built in this conversation, write
+"Your close dashboard for **<firm>** is already built, earlier in this conversation." instead.
 
-Read [references/close-policy.md](references/close-policy.md) before calling
-`close_preferences_get` or `close_preferences_setup`, including: right after Step 1, on a rerun,
-when the user attaches a close checklist or policy or pastes their steps, when a close policy card
-sends a message, when the checklist page is sent (a new version of it, or the user says they sent
-it or "done"), and when the user asks to see or change their close policy or checklist. It holds
-how to open the card, read a file or typed text, look again, the connectors step after the
-onboarding Save, make plain-words changes, and the chat path without cards.
+Right after the dashboard is published, in the same turn, fill its Advisory tab: load the
+`advisory` skill and follow its portfolio overview (its `references/portfolio.md`) "At the
+onboarding finish", with the dashboard page file you just built and the Artifact you just
+published. Do not ask first: it only reads, and the Advisory tab is part of the dashboard. It
+writes one line about the overview, or one line on why it could not be added; never a client's
+name in the chat.
 
-`close_preferences_setup` or `close_preferences_save` is missing: write "Close policies aren't
-available in Intuit Accountant Suite here yet." Never call a missing tool. Skip the close policy, the
-connectors step and the schedule, and in the same turn go to the chat finish in
-[references/schedule-and-finish.md](references/schedule-and-finish.md#finish): the close dashboard,
-its portfolio overview and the next-step line.
+- Once per firm in a conversation. Skip it only when this firm's dashboard already has a portfolio
+  overview from this conversation. When the dashboard was built earlier in this conversation (a
+  "show my dashboard") without one, add it to that same dashboard Artifact now.
+- When the dashboard was not published (it stopped, or the Artifact tool refused it), or the
+  `advisory` skill is missing, skip it and say nothing about it.
+- When `books-close-dashboard` is missing, write "**<firm>** is set up." with the firm's name from
+  Step 1, and skip the portfolio overview.
 
-## Step 3. Schedule and finish
-
-Read [references/schedule-and-finish.md](references/schedule-and-finish.md) after the connectors
-step, and before you schedule, create or show any scheduled task: when a card sends "Create my
-scheduled close tasks." or "Onboarding finished. Open my close dashboard.", and when the user asks
-to schedule the close, see their setup or show their dashboard. It holds creating the tasks with
-your host's tool, the chat path, handing over to the close dashboard, the portfolio overview on
-its Advisory tab (the `advisory` skill), and offering to onboard a client next.
+That turn ends onboarding: ask no question and offer no next step.
 
 ## Wrong firm
 
@@ -252,14 +237,8 @@ The user says the firm is wrong, or wants a different one.
 
 ## Done
 
-The firm itself is the company this conversation works in, no client book was opened, and the user saw
-the Step 1 lines and the firm's clients on a card (never in the chat). With the close-policy tools: the
-close policy is saved (or kept) from the card or after a yes in chat, you checked the connectors it
-needs against your own tools, you said in one line which scheduled tasks your host really created (or
-none), and the accountant reached Review your setup (where Finish setup shows "Onboarding complete").
-Without them: one line said close policies aren't available, and the policy, connectors, schedule and
-Review your setup were skipped. Either way, the close dashboard was built through the
-`books-close-dashboard` skill, and its Advisory tab holds a portfolio overview written through the
-`advisory` skill (or one line said why it could not be added). When `onboard-accountant-client` is
-there, the last line told the accountant they can onboard a client next. Nothing was written to
-QuickBooks.
+The firm itself is the company this conversation works in, no client book was opened, the user saw the
+Step 1 lines and the firm's clients on a card (never in the chat), the close dashboard was built
+through the `books-close-dashboard` skill, and its Advisory tab holds a portfolio overview written
+through the `advisory` skill (or one line said why it could not be added). The turn ended with no
+question. Nothing was written to QuickBooks.

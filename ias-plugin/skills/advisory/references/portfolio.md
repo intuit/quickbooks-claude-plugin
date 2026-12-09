@@ -149,7 +149,7 @@ charts or the clients to talk to.
   that dashboard with [dashboard.md](dashboard.md), step 3, using the page file built and published
   in this conversation as the saved page, then publish to the same Artifact. Then write one line:
   "Your dashboard's Advisory tab now has a portfolio overview of <N> clients." (with
-  "<N> of <total>" when capped). Ask no follow-up question: onboarding asks its own. When it
+  "<N> of <total>" when capped). Ask no follow-up question: this line ends onboarding. When it
   cannot be put on the dashboard, say in one line that the portfolio overview could not be added
   this time and that Start advisory on the dashboard's Advisory tab adds it later; never show the
   overview in chat.

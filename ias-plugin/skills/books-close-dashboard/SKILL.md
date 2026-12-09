@@ -1,6 +1,6 @@
 ---
 name: books-close-dashboard
-description: Build or open a live close dashboard Artifact for an accounting firm that reads every client's month-end close through Intuit Accountant Suite each time it opens. Use for /books-close-dashboard, a request to set up, show, open or refresh a close dashboard ("open my close dashboard"), an overview of where clients are on the month-end close, or when /onboard-accountant finishes ("Onboarding finished. Open my close dashboard."). Read-only; it never changes QuickBooks.
+description: Build or open a live close dashboard Artifact for an accounting firm that reads every client's month-end close through Intuit Accountant Suite each time it opens. Use for /books-close-dashboard, a request to set up, show, open or refresh a close dashboard ("open my close dashboard"), an overview of where clients are on the month-end close, or when /onboard-accountant loads it at the end of onboarding. Read-only; it never changes QuickBooks.
 compatibility: Requires the Intuit Accountant Suite accountant tools (firm_get_context, firm_list_closes, firm_check_closes) and Claude Artifacts with connector calls. Viewers need Intuit Accountant Suite connected with access to the same firm.
 ---
 
@@ -66,9 +66,9 @@ Call `firm_get_context`.
 
 Default to the current close (the last finished month). Ask once what to change; "just build it"
 means defaults.
-At the end of onboarding (right after `onboard-accountant` creates the scheduled tasks and opens
-the setup summary, or on "Onboarding finished. Open my close dashboard."), use the defaults without
-asking, and start your reply in section 5 with "**<firm>** is set up." (the firm's name)
+At the end of onboarding (`onboard-accountant` loads this skill right after the firm is set), use
+the defaults without asking, and start your reply in section 5 with "**<firm>** is set up." (the
+firm's name)
 
 - **Period:** `"current"` follows the last finished month as time passes; a `"YYYY-MM"` keeps
   one month. The page has a picker for the six months before the current one.
@@ -200,11 +200,8 @@ Say, briefly:
 - **Ask Claude** copies a client task prompt for chat that asks to switch only that conversation
   to the client. Where Intuit Accountant Suite can only change the default company, the prompt has
   Claude say so. Done, Snooze and Mark reviewed are notes on this page, never QuickBooks changes.
-- Offer to pin it for easy access, except when /onboard-accountant loaded this skill to finish
-  onboarding: after "Onboarding finished. Open my close dashboard.", or right after its chat
-  finish ("**<firm>** is set up." once the scheduled tasks were created in chat). It ends that
-  turn with its own question. A "show my dashboard" during setup is not the finish: offer to pin
-  as usual.
+- Offer to pin it for easy access, except when /onboard-accountant loaded this skill at the end of
+  onboarding: its portfolio overview follows in that turn, which ends with no question.
 
 ## When the page is not working
 
