@@ -1,0 +1,265 @@
+<!-- Intuit Accountant Suite live client requests template (accountant-only, so its words name Intuit Accountant Suite). Build the file from a title element, this template
+     unchanged, the page data JSON, then </script>. The page fetches every request and reply through
+     Intuit Accountant Suite (client_requests_get), pinned to one client. It never holds a request itself. -->
+<style>
+:root{color-scheme:light dark;--bg:#f6f7f6;--surface:#fff;--fg:#17201b;--muted:#5a6a62;--border:#dde4df;--accent:#0e5a3e;--neg:#b3291e;--warn:#7a4f00;--warn-bg:#fff6e0;--ok:#1e7f4d;--quote:#eef2ef}
+@media (prefers-color-scheme:dark){:root{--bg:#111513;--surface:#181e1b;--fg:#e7ede9;--muted:#9aa8a0;--border:#2b3631;--accent:#52d19b;--neg:#ff8178;--warn:#ffcc66;--warn-bg:#33290f;--ok:#52d19b;--quote:#202824}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
+#app{max-width:880px;margin:0 auto;padding:24px 16px 40px;display:grid;gap:14px}
+.page-head,.request{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:16px 18px;min-width:0}
+h1{font-size:21px;margin:2px 0 4px}h2{font-size:16px;margin:0}
+.eyebrow{margin:0;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);font-weight:600}
+.muted{color:var(--muted)}.small{font-size:12.5px}
+.head-row{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;flex-wrap:wrap}
+.brand{display:flex;gap:12px;align-items:center;min-width:0}.qbmark{flex:none}.brand>div{min-width:0}.brand h1{overflow-wrap:anywhere}
+.counts{display:flex;flex-wrap:wrap;gap:6px 16px;margin:8px 0 0;font-size:13px}
+.counts b{font-variant-numeric:tabular-nums}
+.req-head{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:baseline}
+.badge{display:inline-block;font-size:12px;font-weight:600;padding:2px 9px;border-radius:999px;border:1px solid var(--border);white-space:nowrap}
+.badge.answered{color:var(--ok);border-color:var(--ok)}.badge.waiting{color:var(--warn);border-color:var(--warn)}
+.badge.overdue{color:var(--neg);border-color:var(--neg)}.badge.failed{color:var(--neg);border-color:var(--neg)}
+ol.questions{margin:12px 0 0;padding-left:22px;display:grid;gap:10px}
+.txn{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.replies{margin-top:12px;display:grid;gap:8px}
+.reply{border-left:3px solid var(--accent);background:var(--quote);border-radius:6px;padding:8px 12px;white-space:pre-wrap;overflow-wrap:anywhere}
+.reply-meta{font-size:12px;color:var(--muted);margin-bottom:4px;white-space:normal}
+.flag{color:var(--warn);font-weight:600}
+details{margin-top:6px}summary{cursor:pointer;font-size:12.5px;color:var(--accent)}
+details pre{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;font-size:13px;margin:6px 0 0}
+.none{margin-top:10px;font-size:13px;color:var(--muted)}
+.state{padding:12px 14px;border-radius:8px;border:1px dashed var(--border);color:var(--muted);background:var(--surface)}
+.state p{margin:2px 0}.state-title{font-weight:600;color:var(--fg)}
+.state-error{border:1px solid var(--neg);color:var(--fg)}.state-error .state-title{color:var(--neg)}
+.code{font-family:ui-monospace,SFMono-Regular,monospace;font-size:12px;color:var(--muted)}
+.refresh{font:inherit;font-weight:600;color:var(--accent);background:transparent;border:1px solid var(--accent);border-radius:7px;padding:6px 14px;cursor:pointer}
+.refresh:disabled{opacity:.5;cursor:default}
+</style>
+<main id="app" aria-live="polite"><p>Loading client requests…</p></main>
+<script>
+/* Every value from Intuit Accountant Suite is the client's or the accountant's text: set with textContent only. */
+const isObj = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
+function el(tag, cls, text) {
+  const node = document.createElement(tag);
+  if (cls) node.className = cls;
+  if (text !== undefined && text !== null) node.textContent = String(text);
+  return node;
+}
+function append(parent, ...children) {
+  for (const child of children) if (child !== null && child !== undefined && child !== false && child !== '') parent.append(child);
+  return parent;
+}
+function state(kind, title, lines = [], code) {
+  const box = el('div', `state state-${kind}`);
+  box.setAttribute('role', kind === 'error' ? 'alert' : 'status');
+  append(box, el('p', 'state-title', title));
+  for (const line of lines) if (line) box.append(el('p', null, line));
+  if (code) box.append(el('p', 'code', `Code: ${code}`));
+  return box;
+}
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+function fmtDay(iso) {
+  const [y, m, d] = String(iso || '').split('-').map(Number);
+  return y && m >= 1 && m <= 12 && d ? `${MONTHS[m - 1]} ${d}, ${y}` : String(iso || '');
+}
+function fmtAmount(amount, currency) {
+  const raw = String(amount || '0');
+  const neg = raw.startsWith('-');
+  const [whole = '0', cents = ''] = raw.replace(/^-/, '').split('.');
+  const value = `${whole.replace(/\B(?=(\d{3})+(?!\d))/g, ',')}.${cents.padEnd(2, '0')}`;
+  return !currency || currency === 'USD' ? `${neg ? '-' : ''}$${value}` : `${neg ? '-' : ''}${value} ${currency}`;
+}
+function fmtWhen(value) {
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? String(value || '') : date.toLocaleString(undefined, { month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' });
+}
+function payloadOf(result) {
+  if (!isObj(result)) return null;
+  if (isObj(result.payload)) return result.payload;
+  if (typeof result.payload === 'string') { try { return JSON.parse(result.payload); } catch { return null; } }
+  if (isObj(result.structuredContent)) return result.structuredContent;
+  if (Array.isArray(result.content)) {
+    for (const block of result.content.slice().reverse()) {
+      if (!isObj(block) || block.type !== 'text' || typeof block.text !== 'string') continue;
+      try { const parsed = JSON.parse(block.text); if (isObj(parsed)) return parsed; } catch { /* not the JSON block */ }
+    }
+  }
+  return null;
+}
+function describeError(error, client) {
+  const e = isObj(error) ? error : { message: String(error || '') };
+  const code = typeof e.code === 'string' && e.code ? e.code : 'unknown';
+  switch (code) {
+    case 'mcp_unavailable': case 'not_granted': case 'capability_disabled': case 'capability_removed':
+      return { code, title: 'This view cannot call connectors', lines: ['Live pages need Intuit Accountant Suite under Settings > Connectors and artifact connectors turned on in Settings > Capabilities.'] };
+    case 'server_not_connected': case 'needs_reauth':
+      return { code, title: 'Intuit Accountant Suite is not connected for this viewer', lines: ['Add or reconnect it under Settings > Connectors, then reload this page.'] };
+    case 'selection_required':
+      return { code, title: 'More than one Intuit Accountant Suite connector is available', lines: ['Choose one in the prompt, then reload this page.'] };
+    case 'not_in_manifest':
+      return { code, title: 'Intuit Accountant Suite is turned off for this page', lines: ['Allow it for this page, then reload.'] };
+    case 'blocked_by_policy': case 'approval_required':
+      return { code, title: "Your organization's policy blocks this page", lines: [e.message] };
+    case 'tool_error': {
+      const inner = isObj(e.result) && isObj(e.result.structuredContent) && isObj(e.result.structuredContent.error) ? e.result.structuredContent.error : {};
+      const innerCode = typeof inner.code === 'string' && inner.code ? inner.code : 'unknown';
+      if (innerCode === 'permission' || innerCode === 'unsupported') {
+        return { code: `tool_error / ${innerCode}`, title: `Your connection cannot read ${client}'s requests`, lines: [inner.message, `This page reads only ${client} and never switches to another company.`] };
+      }
+      return { code: `tool_error / ${innerCode}`, title: 'Intuit Accountant Suite could not read the requests', lines: [inner.message || e.message, inner.next_action ? `Next step: ${inner.next_action}` : ''] };
+    }
+    default:
+      return { code, title: 'Intuit Accountant Suite did not return the requests', lines: [e.message, 'Use Refresh to try again.'] };
+  }
+}
+function checkData(data, realmId) {
+  if (!isObj(data) || !Array.isArray(data.requests)) return 'no requests list';
+  if (String(data.client_realm_id) !== realmId) return 'realm_mismatch';
+  return null;
+}
+function statusBadge(r) {
+  if (r.status === 'answered') return el('span', 'badge answered', 'Answered');
+  if (r.status === 'closed') return el('span', 'badge', 'Closed');
+  if (r.status === 'failed') return el('span', 'badge failed', 'Not sent');
+  if (r.overdue) return el('span', 'badge overdue', `Waiting · ${r.age_days} days`);
+  return el('span', 'badge waiting', r.age_days === 0 ? 'Waiting · today' : `Waiting · ${r.age_days} ${r.age_days === 1 ? 'day' : 'days'}`);
+}
+function txnText(t) {
+  if (!isObj(t)) return null;
+  const head = [fmtDay(t.date), t.payee, fmtAmount(t.amount, t.currency)].filter(Boolean).join(' · ');
+  const tail = [t.description && t.description !== t.payee ? `“${t.description}”` : null, t.account_name].filter(Boolean).join(' — ');
+  return tail ? `${head}  ${tail}` : head;
+}
+function renderReply(reply) {
+  const box = el('div', 'reply');
+  const meta = el('div', 'reply-meta', `${reply.channel === 'manual' ? 'Recorded by the firm' : 'Reply'} · ${fmtWhen(reply.received_at)}`);
+  if (reply.sender_matches === false) append(meta, ' · ', el('span', 'flag', 'from a different address'));
+  box.append(meta);
+  const text = typeof reply.text === 'string' ? reply.text.trim() : '';
+  box.append(document.createTextNode(text || (reply.full_text ? '(The answer is inside the quoted email: see the full reply.)' : '')));
+  if (typeof reply.full_text === 'string' && reply.full_text.trim() && reply.full_text.trim() !== text) {
+    const more = el('details');
+    append(more, el('summary', null, 'Full reply'), el('pre', null, reply.full_text));
+    box.append(more);
+  }
+  return box;
+}
+function renderRequest(r) {
+  const card = el('article', 'request');
+  const head = el('div', 'req-head');
+  append(head, append(el('div'), el('h2', null, r.subject), el('div', 'small muted', `Sent ${fmtWhen(r.sent_at || r.created_at)} to ${r.recipient_name ? `${r.recipient_name} ` : ''}<${r.recipient_email}> · Ref ${r.ref}`)), statusBadge(r));
+  card.append(head);
+  const list = el('ol', 'questions');
+  for (const q of r.questions || []) {
+    const item = el('li');
+    const line = txnText(q.txn);
+    if (line) item.append(el('div', 'txn', line));
+    item.append(el('div', null, q.text));
+    list.append(item);
+  }
+  card.append(list);
+  if (Array.isArray(r.replies) && r.replies.length > 0) card.append(append(el('div', 'replies'), ...r.replies.map(renderReply)));
+  else if (r.status !== 'closed' && r.status !== 'failed') card.append(el('p', 'none', 'No reply yet.'));
+  return card;
+}
+
+async function boot() {
+  const app = document.getElementById('app');
+  let cfg;
+  try {
+    const node = document.getElementById('claudebooks-data');
+    cfg = JSON.parse(node ? node.textContent.trim() : '');
+  } catch (error) {
+    app.replaceChildren(state('error', 'This page has no readable configuration', [String(error.message || error)], 'config_unreadable'));
+    return;
+  }
+  if (!isObj(cfg) || typeof cfg.server !== 'string' || !cfg.server || typeof cfg.realm_id !== 'string' || !cfg.realm_id) {
+    app.replaceChildren(state('error', 'This page is set up wrong', ['It needs "server" and "realm_id".'], 'config_invalid'));
+    return;
+  }
+  const client = typeof cfg.client === 'string' && cfg.client ? cfg.client : 'this client';
+  const fetchedEl = el('p', 'small muted', 'Loading…');
+  const refresh = el('button', 'refresh', 'Refresh');
+  refresh.type = 'button';
+  refresh.disabled = true;
+  const countsEl = el('div', 'counts');
+  // QuickBooks mark (shared/brand/quickbooks.ts), inline so the page needs no remote asset.
+  const mark = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  for (const [k, v] of Object.entries({ width: 32, height: 32, viewBox: '0 0 32 32', fill: 'none', 'aria-hidden': 'true', focusable: 'false', class: 'qbmark' })) mark.setAttribute(k, v);
+  for (const [d, fill] of [
+    ['M16 32C24.8366 32 32 24.8366 32 16C32 7.16343 24.8366 0 16 0C7.16343 0 0 7.16343 0 16C0 24.8366 7.16343 32 16 32Z', '#2CA01C'],
+    ['M10.6646 9.77771C7.22755 9.77771 4.44446 12.7432 4.44446 16.3971C4.44446 20.0548 7.22755 23.0165 10.6646 23.0165C10.9596 23.0165 11.2582 23.0165 11.5532 23.0165V20.5579H10.6646C8.50712 20.5579 6.75481 18.6931 6.75481 16.3971C6.75481 14.1011 8.50712 12.2363 10.6646 12.2363H12.8008C12.8008 12.2363 12.8008 24.8548 12.8008 25.0969C12.8008 26.4548 13.8351 27.5555 15.1111 27.5555V9.77771C15.1111 9.77771 12.719 9.77771 10.6646 9.77771Z', '#fff'],
+    ['M22.2243 23.1112C25.6614 23.1112 28.4445 20.294 28.4445 16.8228C28.4445 13.348 25.6614 10.5343 22.2243 10.5343C21.9293 10.5343 21.6308 10.5343 21.3358 10.5343V12.87H22.2243C24.3819 12.87 26.1342 14.6416 26.1342 16.8228C26.1342 19.0039 24.3819 20.7755 22.2243 20.7755H20.0882C20.0882 20.7755 20.0882 8.78796 20.0882 8.55799C20.0882 7.26796 19.0539 6.22229 17.7778 6.22229V23.1112C17.7778 23.1112 20.1699 23.1112 22.2243 23.1112Z', '#fff'],
+  ]) {
+    const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    path.setAttribute('d', d);
+    path.setAttribute('fill', fill);
+    mark.append(path);
+  }
+  const header = el('header', 'page-head');
+  append(header, append(el('div', 'head-row'),
+    append(el('div', 'brand'), mark, append(el('div'),
+      el('p', 'eyebrow', 'Intuit Accountant Suite · Client requests'),
+      el('h1', null, cfg.title || `Questions for ${client}`),
+      el('p', 'muted', cfg.firm ? `${client} · ${cfg.firm}` : client))),
+    refresh), countsEl, fetchedEl);
+  const body = el('div');
+  body.append(state('loading', 'Loading from Intuit Accountant Suite…'));
+  app.replaceChildren(header, body);
+
+  const showError = (error) => {
+    const d = describeError(error, client);
+    body.replaceChildren(state('error', d.title, d.lines, d.code));
+  };
+  const onData = (event) => {
+    if (!isObj(event)) return;
+    if (event.type === 'error') { showError(event.error); return; }
+    if (event.type !== 'data') return;
+    if (isObj(event.result) && event.result.isError === true) { showError({ code: 'tool_error', result: event.result }); return; }
+    const data = payloadOf(event.result);
+    const bad = checkData(data, cfg.realm_id);
+    if (bad === 'realm_mismatch') { body.replaceChildren(state('error', `This page is for ${client}`, ['Intuit Accountant Suite answered for a different company. This page never switches to another one.'], 'realm_mismatch')); return; }
+    if (bad) { showError({ code: 'unexpected_result', message: `client_requests_get returned data this page cannot read (${bad}). This is a page bug.` }); return; }
+    const stored = isObj(event.result) && isObj(event.result.cache) ? event.result.cache.storedAt : undefined;
+    fetchedEl.textContent = stored ? `Fetched ${fmtWhen(stored)} (saved copy; Refresh gets the latest)` : `Fetched ${fmtWhen(new Date())}`;
+    const rs = data.requests;
+    const answered = rs.filter((r) => r.status === 'answered').length;
+    const waiting = rs.filter((r) => r.status === 'sent' || r.status === 'unconfirmed').length;
+    const overdue = rs.filter((r) => r.overdue).length;
+    countsEl.replaceChildren(
+      append(el('span'), el('b', null, answered), ' answered'),
+      append(el('span'), el('b', null, waiting), ' waiting'),
+      overdue > 0 ? append(el('span', 'flag'), el('b', null, overdue), ' overdue') : '',
+    );
+    body.replaceChildren(...(rs.length > 0 ? rs.map(renderRequest) : [state('empty', `No requests to ${client} yet.`)]));
+  };
+
+  let mcp;
+  try {
+    mcp = window.claude && typeof window.claude.use === 'function' ? await window.claude.use('mcp') : null;
+  } catch (error) {
+    showError(isObj(error) && typeof error.code === 'string' ? error : { code: 'mcp_unavailable', message: String((error && error.message) || error) });
+    return;
+  }
+  if (!mcp) { showError({ code: 'mcp_unavailable', message: 'claude.use("mcp") returned null.' }); return; }
+  let watched = false;
+  const watch = () => Promise.resolve()
+    .then(() => mcp.watchTool(cfg.server, 'client_requests_get', { realm_id: cfg.realm_id, status: 'all', include_full_text: true }, onData))
+    .then(() => { watched = true; })
+    .catch(showError);
+  refresh.disabled = false;
+  refresh.addEventListener('click', () => {
+    fetchedEl.textContent = 'Refreshing…';
+    if (!watched) { watch(); return; }
+    Promise.resolve().then(() => mcp.invalidate(cfg.server)).catch(showError);
+  });
+  watch();
+}
+
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => boot().catch(fail));
+else boot().catch(fail);
+function fail(error) {
+  document.getElementById('app').replaceChildren(state('error', 'This live page stopped', [String((error && error.message) || error)], 'page_error'));
+}
+</script>
+<script type="application/json" id="claudebooks-data">

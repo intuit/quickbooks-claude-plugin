@@ -79,7 +79,7 @@ out" section: put observations from this conversation's run in the chat summary,
 | `not_in_manifest` | Intuit Accountant Suite is turned off for this page: allow it, then reload |
 | `blocked_by_policy`, `approval_required` | The organization's policy blocks the report |
 | `tool_error / delegation`, `tool_error / permission`, `realm_mismatch` | The viewer's Intuit Accountant Suite connection does not include this company |
-| `tool_error / <other>` | Intuit Accountant Suite's message and next action, shown on the page |
+| `tool_error / <other>` | Intuit Accountant Suite' message and next action, shown on the page |
 | `access_denied / <reason>` | The viewer's QuickBooks role does not allow this report; a QuickBooks admin can change it in Manage users. Rebuilding the page will not help |
 | `config_invalid`, `config_unreadable`, `unexpected_result`, `server_date_missing`, `page_error` | A page bug (below) |
 

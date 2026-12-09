@@ -1,6 +1,6 @@
 ---
 name: categorize-transactions
-description: Categorize QuickBooks pending transactions with Intuit Accountant Suite. Reads the Pending rows of each connected bank or card account with QuickBooks' suggestions, records a category, split, transfer or match for each row as proposals on a run card, posts them only after the user's yes, and reports what posted. Creates a bank rule when the user wants a category applied to a repeating pattern (always, every time, from now on). Use when the user invokes /categorize-transactions, asks to categorize, sort or post pending transactions, or asks for a rule. For reports, create-reports.
+description: Categorize QuickBooks pending transactions with the Intuit Accountant Suite connector. Reads the Pending rows of each connected bank or card account with QuickBooks' suggestions, records a category, split, transfer or match for each row as proposals on a run card, posts them only after the user's yes, and reports what posted. Creates a bank rule when the user wants a category applied to a repeating pattern (always, every time, from now on). Use when the user invokes /categorize-transactions, asks to categorize, sort or post pending transactions, or asks for a rule. For reports, create-reports.
 compatibility: Requires the Intuit Accountant Suite MCP bank-feed tools, including bank_feed_categorize and bank_feed_review.
 ---
 
@@ -61,9 +61,10 @@ offer it once, after posting ([Saving a correction](#saving-a-correction)).
   offer in section 2), `bank_feed_check_posting_status`, `accounts_search` (only to read the chart
   in section 4 or to look up an account the user names), `tax_search` (only to read the tax codes
   in section 4), and for rules `bank_feed_list_rules`, `bank_feed_create_rule` and
-  `bank_feed_update_rule`; `close_preferences_get`, only for the client-questions check
-  ("Questions for an accounting firm's client"); and `client_requests_get`, only to read client
-  replies in section 4. A failed or refused reply read never stops the run.
+  `bank_feed_update_rule`.
+  Also `close_preferences_get`, only for the client-questions check ("Questions for an accounting
+  firm's client"), and `client_requests_get`, only to read client replies in section 4. A failed
+  or refused reply read never stops the run.
 - Do not load other skills.
 
 ## 1. Check capabilities
@@ -154,8 +155,8 @@ For one account:
    suggestion itself, and for a match the one record at the row's amount. Never a row whose
    suggestion is QuickBooks' uncategorized default (`generic_default`), a catch-all such as Ask My
    Accountant, or the feed account itself. Rows covered by a user-named account go to step 4
-   instead, even when a suggestion fits. Nor a row whose client reply names another category: it
-   goes to step 4 with that category.
+   instead, even when a suggestion fits.
+   Nor a row whose client reply names another category: it goes to step 4 with that category.
    If `suggested_matches` or `best_match` accompanies a recommendation other than Match, inspect its
    match candidates and propose an explicit match in `input` or leave the row for the user.
    A nearby date alone does not support matching different known payees. Require the same payee or

@@ -6,9 +6,9 @@
       "oauth": {
         "clientId": "ABJhKfmZVB19LYFIUNrS5ew4SDGDmmB1aSLxLieHpGif4MY0FE"
       },
-      "description": "Intuit Accountant Suite connects Claude to an accounting firm and its client books in QuickBooks Online, with ledger tools plus firm tools.",
+      "description": "Intuit Accountant Suite connects Claude to an accounting firm and its client books in QuickBooks Online, with the same ledger tools as Intuit QuickBooks plus firm tools.",
       "headers": {
-        "X-QuickBooks-Labs-Version": "4.61.4"
+        "X-QuickBooks-Labs-Version": "5.2.1"
       }
     }
   }
