@@ -22,10 +22,9 @@ what to do and how to see it.
 - Every figure comes from a tool result, a document the accountant gave, or a cited web source,
   and says which. A figure you cannot get is "not available". Never project, except a pace or a
   scenario labelled as one.
-- After Step 1, pass the confirmed client's `realm_id` on every QuickBooks call. Two exceptions
-  also read the firm's own books (the firm's `realm_id` from `firm_get_context`): the meeting item
-  for what this client owes the firm, and the team-time item for this client's billed fee. Both
-  filter to this client's customer id and nothing else from the firm's books. That id:
+- After Step 1, pass the confirmed client's `realm_id` on every QuickBooks call. To see what this
+  client owes the firm, the meeting item also reads the firm's own books (the firm's `realm_id`
+  from `firm_get_context`), filtered to this client's customer id. Find that id using
   `contacts_search` there with `type: "Customer"` and the client's name as
   `display_name` (it matches by prefix). Use it only when exactly one
   active row's display name equals the client's name, ignoring case. None or several: that figure

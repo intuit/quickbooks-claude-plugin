@@ -47,15 +47,19 @@ For each client:
   fiscal year to date (`fiscal_ytd` start to end, both counted), only when both are above 0. It
   shows how fast billed work becomes cash. Work in progress is not in QuickBooks: never estimate
   it.
-- **Over 90 days:** `receivables.over_90`, and its share of what customers owe. Anything over 90
-  days is worth chasing.
+- **Over 90 days:** show `receivables.over_90` when available. Show its share of open receivables
+  only when `total > 0` and `0 ≤ over_90 ≤ total`. Otherwise show the amount alone and explain the
+  omitted share in the data notes. A positive amount over 90 days is worth following up on.
 
 Then, across the clients:
 
 - **Totals:** revenue, operating income and net income this year and last, cash, open receivables,
-  the part past due and the part over 90 days. A KPI tile's change is in per cent only when last
-  year's total is above 0 and the change is between −100% and +500%; otherwise it gives last
-  year's amount instead, as "vs $46 last year". A total adds only the clients that have the figure;
+  the part past due and the part over 90 days. If showing a past-due share, use clients with both
+  figures and show it only when their net total is positive and their net past due is between 0
+  and that total, inclusive; name in the data notes how many clients it covers when that is fewer
+  than all. Otherwise show the amount alone and explain the omitted share in the data notes. A KPI
+  tile's change is in per cent only when last year's total is above 0 and the change is between
+  −100% and +500%; otherwise it gives last year's amount instead, as "vs $46 last year". A total adds only the clients that have the figure;
   say in the data notes how many clients it covers when that is fewer than all. The portfolio's
   operating margin is operating income ÷ revenue over the clients that have both, and its collection
   period is open receivables ÷ revenue over the clients that have both, never a client's revenue
@@ -64,7 +68,8 @@ Then, across the clients:
 - **Revenue change** per client: (this year − last year) ÷ last year × 100, only when last year is
   above 0.
 - **Clients to talk to**, up to 6, most urgent first: an operating loss this year; revenue down 10%
-  or more; a collection period over 90 days, or 30% or more past due with at least 1,000 past due;
+  or more; a collection period over 90 days, or 30% or more past due with at least 1,000 past due
+  when both total receivables and past due are positive;
   cash at or below 0; cash from operations below 0; net income above revenue (other income or
   entries to check). Each with what the figures show and one question to ask. For cash at or
   below 0, say where it started the year and what moved it (as "started at −$911,380; operations
@@ -81,11 +86,10 @@ Then, across the clients:
   accounts); credit cards are not in it. `bank_accounts` lists them, lowest balance first. A bank
   account below 0 is either overdrawn or a bookkeeping problem (a misclassified account, an
   unrecorded deposit): name it, with its balance, when the client is under clients to talk to.
-- **Credits:** past due and over 90 days never count a customer's credit, so they are never below
-  0. Open receivables can be: a client whose customers hold more credit than they owe shows a
-  negative total, gets no collection period or past-due share, and is named in the data notes.
-  A tile's share is of what customers owe, adding each client's open receivables only when above
-  0, and is left out when it would be above 100%.
+- **Credits:** past due and over 90 days include customer credits as QuickBooks shows them, so
+  either amount can be negative. Name clients with negative open receivables in the data notes.
+  Omit a collection period or past-due share when total receivables are zero or negative. Omit any
+  receivables share above 100%.
 
 ## 3. Write
 
@@ -102,9 +106,9 @@ this order. Leave out a section with nothing to show.
       { "label": "Client revenue, fiscal YTD", "value": "<total>", "change": "<vs last year>", "tone": "<positive or negative>" },
       { "label": "Operating margin", "value": "<n.n%>", "change": "<vs n.n% last year>", "tone": "<positive or negative>" },
       { "label": "Cash in bank", "value": "<total>", "change": "<+/−amount since <fiscal year start>>", "tone": "<positive when up, negative when down>" },
-      { "label": "Collection period", "value": "<N days>", "change": "<$ over 90 days>", "tone": "<negative above 90 days or with any over 90, else neutral>" }
+      { "label": "Collection period", "value": "<N days>", "change": "<$ over 90 days>", "tone": "<negative above 90 days or with a positive amount over 90, else neutral>" }
     ] },
-    { "heading": "Client scorecard", "table": { "columns": ["Client", "Revenue", "Operating margin", "Revenue per employee", "Collection period", "Over 90 days", "Cash in bank"], "rows": "<client>", "<$>", "<n.n%>", "<$>", "<N days>", "<$>", "<$>" } },
+    { "heading": "Client scorecard", "table": { "columns": ["Client", "Revenue", "Operating margin", "Revenue per employee", "Collection period", "Over 90 days", "Cash in bank"], "rows": [["<client>", "<$>", "<n.n%>", "<$>", "<N days>", "<$>", "<$>"]] } },
     { "heading": "Revenue by client", "chart": { "type": "bar", "format": "currency", "currency": "<code>", "categories": ["<client>"], "series": [
       { "name": "This year to date", "values": [<revenue>] }, { "name": "Same period last year", "values": [<prior revenue or null>] } ] } },
     { "heading": "Operating margin by client", "chart": { "type": "bar", "format": "percent", "categories": ["<client>"], "series": [{ "name": "Operating margin", "values": [<margin or null>] }] } },
@@ -115,7 +119,7 @@ this order. Leave out a section with nothing to show.
       ["From financing", "<total financing>"], ["Cash now", "<total end>"] ] } },
     { "heading": "Where cash came from and went, by client", "chart": { "type": "bar", "format": "currency", "currency": "<code>", "categories": ["<client>"], "series": [
       { "name": "Operations", "values": [<operating>] }, { "name": "Investing", "values": [<investing>] }, { "name": "Financing", "values": [<financing>] } ] } },
-    { "heading": "Clients to talk to", "table": { "columns": ["Client", "What the figures show", "Ask"], "rows": "<client>", "<figures>", "<question>" } },
+    { "heading": "Clients to talk to", "table": { "columns": ["Client", "What the figures show", "Ask"], "rows": [["<client>", "<figures>", "<question>"]] } },
     { "heading": "Data notes", "items": ["<what was read and when; clients not read; other currencies; fiscal years; employees are active records, not full-time equivalents; cash adds every bank account and leaves out credit cards; the cash flow is net by activity, not each deposit and payment; any cash flow that ends away from cash; work in progress is not in QuickBooks; the 40-client cap>"] }
   ]
 }
