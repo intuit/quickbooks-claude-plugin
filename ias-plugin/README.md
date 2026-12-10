@@ -3,6 +3,11 @@
 Bookkeeping workflows for accounting firms on Intuit Accountant Suite, in Claude: the firm and its
 client books in QuickBooks Online, through the hosted Intuit Accountant Suite connector.
 
+Some connector tools only read QuickBooks data; others can create or update records.
+Tools can send invoices, estimates, reminders and payment links; delete invoices, estimates and
+recurring invoice templates; or prepare bill payments. They cannot complete payments, submit payroll
+or change user access.
+
 ## What you get
 
 **For an accountant**
