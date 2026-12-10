@@ -272,7 +272,7 @@ the template's checks.
 
    ```bash
    T="<this skill's base directory>/assets/snapshot-report.html"
-   [ -r "$T" ] || T=$(find /sessions / -path '*/skills/create-reports/assets/snapshot-report.html' -print -quit 2>/dev/null)
+   [ -r "$T" ] || T=$(find /sessions -path '*/skills/create-reports/assets/snapshot-report.html' -print -quit 2>/dev/null)
    [ -r "$T" ] && {
      echo '<title><the Artifact title></title>'
      cat "$T"

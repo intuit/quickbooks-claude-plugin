@@ -56,7 +56,7 @@ on the dashboard: answer later picks in chat unless the accountant asks to put o
 
    ```bash
    T="<this skill's base directory>/../books-close-dashboard/assets/close-dashboard.html"
-   [ -r "$T" ] || T=$(find /sessions / -path '*/skills/books-close-dashboard/assets/close-dashboard.html' -print -quit 2>/dev/null)
+   [ -r "$T" ] || T=$(find /sessions -path '*/skills/books-close-dashboard/assets/close-dashboard.html' -print -quit 2>/dev/null)
    python3 -c '
    import json, re, sys
    from datetime import datetime

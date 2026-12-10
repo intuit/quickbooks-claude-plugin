@@ -59,7 +59,7 @@ live Artifact <live Artifact URL>; it refreshes itself.>
    basis, meta.no_data, totals, <the Balance Sheet or Trial Balance tie-out, if any>, and
    meta.page.next_offset.
 4. Build the page in one shell command, without writing HTML: set
-   T=$(find /sessions / -path '*/skills/create-reports/assets/snapshot-report.html' -print -quit 2>/dev/null),
+   T=$(find /sessions -path '*/skills/create-reports/assets/snapshot-report.html' -print -quit 2>/dev/null),
    and only if [ -r "$T" ] succeeds, write, into the folder where you save files, a first line
    <title>title</title> with & as &amp;, < as &lt; and ' as &#39;, then the file "$T", then this
    JSON, then </script>:
