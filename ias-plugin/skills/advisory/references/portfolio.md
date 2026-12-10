@@ -108,7 +108,7 @@ this order. Leave out a section with nothing to show.
       { "label": "Cash in bank", "value": "<total>", "change": "<+/−amount since <fiscal year start>>", "tone": "<positive when up, negative when down>" },
       { "label": "Collection period", "value": "<N days>", "change": "<$ over 90 days>", "tone": "<negative above 90 days or with a positive amount over 90, else neutral>" }
     ] },
-    { "heading": "Client scorecard", "table": { "columns": ["Client", "Revenue", "Operating margin", "Revenue per employee", "Collection period", "Over 90 days", "Cash in bank"], "rows": "<client>", "<$>", "<n.n%>", "<$>", "<N days>", "<$>", "<$>" } },
+    { "heading": "Client scorecard", "table": { "columns": ["Client", "Revenue", "Operating margin", "Revenue per employee", "Collection period", "Over 90 days", "Cash in bank"], "rows": [["<client>", "<$>", "<n.n%>", "<$>", "<N days>", "<$>", "<$>"]] } },
     { "heading": "Revenue by client", "chart": { "type": "bar", "format": "currency", "currency": "<code>", "categories": ["<client>"], "series": [
       { "name": "This year to date", "values": [<revenue>] }, { "name": "Same period last year", "values": [<prior revenue or null>] } ] } },
     { "heading": "Operating margin by client", "chart": { "type": "bar", "format": "percent", "categories": ["<client>"], "series": [{ "name": "Operating margin", "values": [<margin or null>] }] } },
@@ -119,7 +119,7 @@ this order. Leave out a section with nothing to show.
       ["From financing", "<total financing>"], ["Cash now", "<total end>"] ] } },
     { "heading": "Where cash came from and went, by client", "chart": { "type": "bar", "format": "currency", "currency": "<code>", "categories": ["<client>"], "series": [
       { "name": "Operations", "values": [<operating>] }, { "name": "Investing", "values": [<investing>] }, { "name": "Financing", "values": [<financing>] } ] } },
-    { "heading": "Clients to talk to", "table": { "columns": ["Client", "What the figures show", "Ask"], "rows": "<client>", "<figures>", "<question>" } },
+    { "heading": "Clients to talk to", "table": { "columns": ["Client", "What the figures show", "Ask"], "rows": [["<client>", "<figures>", "<question>"]] } },
     { "heading": "Data notes", "items": ["<what was read and when; clients not read; other currencies; fiscal years; employees are active records, not full-time equivalents; cash adds every bank account and leaves out credit cards; the cash flow is net by activity, not each deposit and payment; any cash flow that ends away from cash; work in progress is not in QuickBooks; the 40-client cap>"] }
   ]
 }
