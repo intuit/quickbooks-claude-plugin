@@ -26,8 +26,8 @@ what to do and how to see it.
   also read the firm's own books (the firm's `realm_id` from `firm_get_context`): the meeting item
   for what this client owes the firm, and the team-time item for this client's billed fee. Both
   filter to this client's customer id and nothing else from the firm's books. That id:
-  `contacts_search` there with `type: "Customer"` and
-  `display_name` set to the client's name (it matches by prefix). Use it only when exactly one
+  `contacts_search` there with `type: "Customer"` and the client's name as
+  `display_name` (it matches by prefix). Use it only when exactly one
   active row's display name equals the client's name, ignoring case. None or several: that figure
   is not available; ask the accountant to type the client's name as the firm's books show it, and
   never list the rows found.
