@@ -1,15 +1,15 @@
 ---
 name: books-close-dashboard
-description: Build or open a live close dashboard Artifact for an accounting firm that reads every client's month-end close through Intuit Accountant Suite each time it opens. Use for /books-close-dashboard, a request to set up, show, open or refresh a close dashboard ("open my close dashboard"), an overview of where clients are on the month-end close, or when /onboard-accountant loads it at the end of onboarding. Read-only; it never changes QuickBooks.
+description: Build or open a live close dashboard Artifact for an accounting firm that reads every client's month-end close through Intuit Accountant Suite. Use for /books-close-dashboard, a request to set up, show, open or refresh a close dashboard ("open my close dashboard"), an overview of where clients are on the month-end close, or when /onboard-accountant loads it at the end of onboarding. Read-only; it never changes QuickBooks.
 compatibility: Requires the Intuit Accountant Suite accountant tools (firm_get_context, firm_list_closes, firm_check_closes) and Claude Artifacts with connector calls. Viewers need Intuit Accountant Suite connected with access to the same firm.
 ---
 
 # Close dashboard
 
 Build one live Artifact from `assets/close-dashboard.html`. The page reads every figure through
-the viewer's Intuit Accountant Suite connector each time it opens, pinned to the firm it was built for,
-even after the conversation switches to a client. The file you publish holds only its
-configuration.
+the viewer's Intuit Accountant Suite connector when it opens and can reuse a read for up to 15 minutes.
+It stays pinned to the firm it was built for, even after the conversation switches to a client. The
+file you publish holds only its configuration.
 
 ## Ground rules
 
@@ -185,10 +185,10 @@ section 4 (a snapshot page: only `db`). A dashboard for another firm or company 
 
 Say, briefly:
 
-- The page reads live through each viewer's own Intuit Accountant Suite connection whenever it opens,
-  and Refresh rereads it. A viewer approves access on first open and needs Intuit Accountant Suite under
-  Settings > Connectors with artifact connector calls on; a plugin-only connection does not
-  reach Artifacts.
+- The page reads through each viewer's own Intuit Accountant Suite connection when it opens and can
+  reuse a read for up to 15 minutes. Refresh rereads it. A viewer approves access on first open and
+  needs Intuit Accountant Suite under Settings > Connectors with artifact connector calls on.
+  A plugin-only connection does not reach Artifacts.
 - It stays on this firm when a chat switches to a client. A viewer whose Intuit Accountant Suite cannot
   read this firm sees a refusal with its code instead of figures.
 - It can be shared inside a Team or Enterprise organization. It shows no data to anyone outside
