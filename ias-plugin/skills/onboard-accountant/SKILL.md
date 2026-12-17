@@ -39,6 +39,9 @@ clients. Setup works only at the firm.
   `company_directory`, `company_wait`, `company_select`, `quickbooks_labs_connect` and
   `quickbooks_labs_get_started`, plus `search_mcp_registry` and `suggest_connectors` once each where
   S2 or S3 says. Never wait on a timer or poll.
+- In Claude Code, once the user says yes to the settings edit in the "In Claude Code" section,
+  reading and editing ~/.claude/settings.json for that one entry is allowed too. Touch no other
+  file.
 - Write nothing to QuickBooks. `company_select` saves which company Intuit Accountant Suite uses; it
   changes no books.
 - Never open a client book: never pass `firm_realm_id` to `company_select`, and never call it
@@ -91,8 +94,9 @@ A rerun or a reply to a card gets no welcome.
      button above, signing in with the Intuit account that has your firm. Then send me any
      message." With no button (the two tools are not listed, or the search found no match), write
      "Open Settings, then Connectors, and connect Intuit Accountant Suite, signing in with the
-     Intuit account that has your firm. Then send me any message." Stop either way; the user's
-     next message resumes at S2.
+     Intuit account that has your firm. Then send me any message." In Claude Code with no button,
+     write the three steps under [In Claude Code](#in-claude-code) instead of that line. Stop in
+     every case; the user's next message resumes at S2.
 
 ### Signed out
 
@@ -104,7 +108,8 @@ a new company. Do not show the who-are-you card; `/onboard-accountant` already a
    that has your firm."
 2. Call `quickbooks_labs_connect`. Claude shows its own Connect prompt for the Intuit sign-in.
    When `quickbooks_labs_connect` is missing, call `quickbooks_labs_get_started` instead; its
-   accountant tile reply ("As an accountant managing client books.") resumes here.
+   accountant tile reply ("As an accountant managing client books.") resumes here. In Claude Code,
+   call neither: follow [In Claude Code](#in-claude-code) and skip steps 3 and 4.
 3. When Connect answers that the account is connected (Claude retries it after sign-in), write
    "You're connected. Let's find your firm." and continue in the same turn: call
    `firm_get_context` and follow S2.
@@ -116,6 +121,43 @@ a new company. Do not show the who-are-you card; `/onboard-accountant` already a
 5. The user's next message of any kind resumes here: call `firm_get_context` and follow S2. Never
    ask the user to type "done" or any other word. Still `sign_in_required`: say in one line that
    sign-in has not finished, and stop.
+
+### In Claude Code
+
+Claude Code (a terminal, an IDE, or the Claude desktop app's Code tab) shows no Connect prompt.
+Never call `quickbooks_labs_connect` there: it fails, and Claude Code then removes the Intuit
+Accountant Suite tools for the rest of the session. Claude chat and Cowork are not Claude Code:
+there the Connect prompt shows, so follow steps 1 to 5 above as written.
+
+- **A tool answered `sign_in_required` and its name does not start with `mcp__plugin_`** (it
+  comes from the user's Intuit Accountant Suite connector): after step 1's line, write the sign-in
+  steps that answer has for Claude Code, as it words them, numbered when it numbers them, and end
+  the turn. Add no step of your own: no Authenticate, and no custom connector. The user's next
+  message resumes at step 5.
+- **The tool names start with `mcp__plugin_`** (they come from the plugin's own copy of the
+  server), **or no Intuit Accountant Suite tool is listed and no Connect button showed:** that
+  copy cannot sign in from Claude Code, and in a terminal it takes the connector's place. Write
+  exactly this and end the turn, in place of any other sign-in advice:
+
+  "Intuit Accountant Suite signs in through its connector in Claude, not from Claude Code:
+
+  1. In Claude chat or Cowork, open Customize, then Connectors, and connect Intuit Accountant
+     Suite from Claude's connector directory, not as a custom connector. Sign in with the Intuit
+     account that has your firm.
+  2. Then turn off the plugin's own copy of the server in Claude Code, for all your projects, by
+     adding
+     `"deniedMcpServers": [{ "serverName": "plugin:intuit-accountant-suite:intuit-accountant-suite" }]`
+     to ~/.claude/settings.json. Say yes and I'll add it for you, keeping your other settings. Do
+     this only after step 1: with that copy off and the connector not signed in, Claude Code has
+     no Intuit Accountant Suite tools. The plugin's skills stay installed. To turn it off in this
+     project folder only, type /mcp, select plugin:intuit-accountant-suite:intuit-accountant-suite
+     and disable it. Do not choose Authenticate.
+  3. Start a new Claude Code session and run /onboard-accountant again."
+
+  When the user says yes, edit ~/.claude/settings.json yourself: add that entry to its
+  `deniedMcpServers` list unless it is already there, creating the list when it is missing, and
+  change nothing else. Then
+  remind them of step 3. When they decline, or the edit is not allowed, leave the step to them.
 
 ## S3. Find the accountant firm
 
@@ -191,8 +233,12 @@ Write only the quoted lines below; no note before them about what was read or ch
    that call fails or opens no card, open no other card.
 3. After the card, write: "You're in **<firm>**, with <N> clients in total." N is `client_count`,
    written as a number ("1 client in total" for one). Without `client_count`, write "You're in
-   **<firm>**." The card shows the names; never name, list or describe a client in the chat, and
-   do not point at the card ("here are its clients", "see above").
+   **<firm>**." When this firm's close dashboard is not yet built in this conversation and
+   `client_count` is not 0, end that same line with "Next I'll build your close dashboard, then add
+   a portfolio overview of your clients to its Advisory tab." (one message: add no second line, and
+   add nothing when Step 2 will write the "already built" line or the firm has no clients). The
+   card shows the names; never name, list or describe a client in the chat, and do not point at the
+   card ("here are its clients", "see above").
 4. Go on to [Step 2](#step-2-the-close-dashboard) in the same turn. Write nothing else between.
 
 <!-- TODO(onboard-accountant/client-details): per-client lines on the client card (bank and card
@@ -231,9 +277,11 @@ The user says the firm is wrong, or wants a different one.
   to it, then rerun this skill.
 - **A firm under a different Intuit account:** Intuit Accountant Suite uses one Intuit sign-in at a time.
   Tell the user to Disconnect Intuit Accountant Suite, then Connect it again and sign in with the other
-  account, in Claude's connector settings (in Claude Code, `/mcp`). Warn that scheduled work for
-  the current firm, such as closes, stops working while Intuit Accountant Suite is signed in to the other
-  account. Then stop: do not call another tool.
+  account, in Claude's connector settings. In Claude Code, they can instead run
+  `claude mcp login "claude.ai Intuit Accountant Suite"` in a terminal, open the claude.ai link it
+  prints, sign in with the other account, then start a new Claude Code session. Warn that scheduled
+  work for the current firm, such as closes, stops working while Intuit Accountant Suite is signed
+  in to the other account. Then stop: do not call another tool.
 
 ## Done
 

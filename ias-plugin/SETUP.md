@@ -76,6 +76,31 @@ there.
 The plugin declares only the Intuit Accountant Suite connector. Connect any other service separately in
 Claude if you want it available; Intuit Accountant Suite skills do not depend on it.
 
+**Claude Code**
+
+In Claude Code, Intuit Accountant Suite signs in through its connector in your Claude account, not from
+Claude Code itself. Sign in once from Claude chat or Cowork, then continue in Claude Code. If
+Intuit Accountant Suite is not in your Claude account yet, add it from Claude's connector directory
+(**Customize → Connectors**), not as a custom connector.
+
+In a terminal, Claude Code uses the plugin's own copy of the connector in place of the one in your
+Claude account, and that copy cannot sign in. If Intuit Accountant Suite stays signed out there, or
+shows no tools:
+
+1. Sign in to Intuit Accountant Suite from Claude chat or Cowork first, as above. With the plugin's copy
+   turned off and the connector not signed in, Claude Code has no Intuit Accountant Suite tools.
+2. Turn off the plugin's copy for all your projects: add this to `~/.claude/settings.json`,
+   keeping your other settings (Claude can make the edit for you when you ask):
+
+   ```json
+   "deniedMcpServers": [{ "serverName": "plugin:intuit-accountant-suite:intuit-accountant-suite" }]
+   ```
+
+   The skills stay installed. To turn it off in one project folder only, type `/mcp`, select the
+   Intuit Accountant Suite server whose name starts with `plugin:` and disable it. Do not choose
+   **Authenticate**.
+3. Start a new Claude Code session.
+
 **Live report Artifacts**
 
 `/intuit-accountant-suite:create-reports` can build a live Artifact that reruns its report each time someone
