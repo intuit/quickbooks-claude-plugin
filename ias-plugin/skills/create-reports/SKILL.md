@@ -152,6 +152,8 @@ Common routes include:
 | A/P aging | `AgedPayables` |
 | Open invoices | `OpenInvoices` |
 | Unpaid bills | `UnpaidBills` |
+| Open purchase orders | `OpenPurchaseOrderList` |
+| Open purchase order lines, billed/backordered quantity | `OpenPurchaseOrderDetail` |
 | General ledger | `GeneralLedger` |
 | Transaction list | `TransactionList` |
 | Sales by customer | `CustomerSales` |
@@ -178,7 +180,7 @@ a live Artifact, including when the user picks live in a later turn, when they a
 snapshot live, and when they say a live page is not working. It holds the live period rules, the
 page's connector contract and its error states.
 
-P&L, Cash Flow, Trial Balance, General Ledger, sales, and expense reports normally use a range.
+P&L, Cash Flow, Trial Balance, General Ledger, open purchase-order, sales, and expense reports normally use a range.
 Balance Sheet, aging, open-invoice, unpaid-bill, and balance reports normally use an as-of date.
 When uncertain, read the matching `reports_list` descriptor and follow its `period_kind`.
 

@@ -74,8 +74,7 @@ Call `company_get_context`, then `firm_get_context`.
 - It is on the firm, on another company, or on none: open the company card on the firm's clients
   right away with `company_list` and `client_books: true`, and follow its result and
   `company_wait`'s, including `company_select` when they say to. The accountant picks the client
-  with one click on that card, also when they already named one, so the switch happens in the
-  same step.
+  on that card, also when they already named one, so the switch happens in the same step.
 - When a client was chosen, call `company_get_context` again. If its realm differs from the
   intended realm, stop before reading any supplied account or transaction ids. Never reinterpret
   the same ids in the picked company. If none was chosen, say so in one line and stop.
@@ -170,8 +169,18 @@ Everything but `card` and `business_name` goes inside the `questions` object, an
 }
 ```
 
-Say that the email comes from the firm via QuickBooks and that a reference is added to the subject
-so the reply finds its way back. Edit and show it again until the accountant says yes.
+Accountants often think the email goes out from their own Gmail or Outlook. Before the yes, every
+time, tell them in a few short lines:
+
+- Intuit Accountant Suite sends it from its own address, not from their Gmail, Outlook or other
+  mailbox, so no mail connector is needed and nothing shows in their Sent folder.
+- The client sees it from "<firm name> via QuickBooks", signed by the firm, with a reference added
+  to the subject.
+- The client replies to that email and the reply comes back here, not to their inbox or into
+  QuickBooks: they ask you what the client said, or open the live page (step 5).
+- It is email only, and one email holds up to 10 questions.
+
+Edit and show it again until the accountant says yes.
 
 ## 4. Send
 
@@ -194,7 +203,8 @@ description and account name when the tool result has them, plus `source`, `id` 
 }
 ```
 
-- `sent`: tell the accountant it went out and offer the live Artifact (step 5).
+- `sent`: tell the accountant who it went to, from "<firm name> via QuickBooks", and that the reply
+  comes back here; then offer the live Artifact (step 5).
 - A refusal for a different client company means the conversation moved: switch back and show the
   email again before any send. A refusal for the daily limit: tell the accountant; nothing was sent.
 - `failed`: it was not sent. Check the address with the accountant before trying again.

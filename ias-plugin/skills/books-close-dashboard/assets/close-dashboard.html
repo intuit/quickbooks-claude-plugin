@@ -1006,7 +1006,7 @@ async function boot() {
     const card = el('section', 'card');
     const eyebrow = el('p', 'eyebrow', `${monthName(S.period)} close · default lock target ${fmtDate(lock)} · ${left > 0 ? `${left} days left` : left === 0 ? 'due today' : `${-left} days past target`}`);
     if (S.list.clients_unavailable) { append(card, eyebrow, stateBox('error', "Couldn't read your client list", ['QuickBooks did not return it just now. Use Refresh to try again.'])); return card; }
-    if (clients.length === 0) { append(card, eyebrow, stateBox('', 'No client books found for this firm', ['If you expected clients here, open the client list in QuickBooks to check the firm is set up.'])); return card; }
+    if (clients.length === 0) { append(card, eyebrow, stateBox('', 'No client books found for this firm', [S.list.company.is_firm ? 'Inactive clients are hidden.' : '', 'If you expected clients here, open the client list in QuickBooks to check the firm is set up.'])); return card; }
     const headline = el('p', 'headline', by.loading ? `Checking ${known + by.unknown} of ${clients.length - by.unchecked} clients…` : known === 0 ? 'No clients checked yet' : open > 0 ? `${open} clients still open` : `All ${known} checked clients closed`);
     const left_out = [by.unknown ? `${by.unknown} couldn't be read` : '', by.unchecked ? `${by.unchecked} not checked yet` : ''].filter(Boolean).join(', ');
     if (!by.loading) headline.append(el('span', 'muted small', ` of ${clients.length}${left_out ? ` · ${left_out}, left out of the totals` : ''}`));
@@ -1031,6 +1031,7 @@ async function boot() {
     append(card, eyebrow, headline, bar, key);
     if (S.list.close_tracker_unavailable) card.append(el('p', 'note', 'Close status, due dates and task progress could not be read just now.'));
     if (S.list.total > clients.length) card.append(el('p', 'note', `Showing the first ${clients.length} of ${S.list.total} clients.`));
+    if (S.list.company.is_firm) card.append(el('p', 'note', 'Inactive clients are hidden.'));
     const room = MAX_WATCHES - watches.length;
     const waiting = S.batches.filter((b) => !b.wanted && !b.started);
     if (waiting.length > 0 && S.queued === 0 && room > 0) {
